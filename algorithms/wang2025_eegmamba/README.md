@@ -19,11 +19,10 @@ every change we made to it is detailed in [What we changed](#what-we-changed).
 
 | Step | What happens | Where |
 |---|---|---|
-| Data | CHB-MIT dataset for fine-tuning for the downstream seizure-detection task | <not in repo> |
-| Labels | 
-| Windows | 
-| Model | EEG foundation model built on Mamba (state-space) blocks, with a spatio-temporal-adaptive module for variable channel counts and lengths, and a task-aware mixture of experts for multi-task use | `finetune_main.py` and the model code it imports |
-| Evaluation | |
+| Data | CHB-MIT dataset (16 bipolar montage channels) for fine-tuning for the downstream seizure-detection task | <not in repo> |
+| Windows | 10 seconds at 256 Hz | `process2_modified.py` |
+| Model | EEG foundation model built on Mamba (state-space) blocks, with a spatio-temporal-adaptive module for variable channel counts and lengths, and a task-aware mixture of experts for multi-task use. Pretrained and then fine-tuned for seizure detection task. | `finetune_main.py` and the model code it imports |
+| Evaluation | Accuracy, PR-AUC, ROC-AUC | `finetune_main.py` |
 
 ## What we changed
 

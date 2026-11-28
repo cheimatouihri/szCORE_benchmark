@@ -16,7 +16,7 @@ environment and stages.
 ```
 README.md         this page
 run.py            one command running stages on any of the algorithms: python run.py <algorithm> <stage>
-data/             the datasets (not in the reposiotry; see data/README.md)
+data/             the datasets (not in the repository; see data/README.md)
 shared/           SzCORE's scorer environment
 algorithms/
   <paper>/        one folder per paper/agorithms:
