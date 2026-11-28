@@ -43,7 +43,5 @@ python run.py shou2025_rocket szcore-predict --dataset siena --checkpoint models
 python run.py shou2025_rocket szcore-score --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl
 ```
 
-`run.py` needs only Python 3.11+. Every stage prints the exact command it runs, from the algorithm's folder, in the
-algorithm's environment.
 
 
