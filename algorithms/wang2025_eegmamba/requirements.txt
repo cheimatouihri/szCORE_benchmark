@@ -15,4 +15,5 @@ tqdm
 wfdb
 torch==2.1.1
 transformers<4.40
+huggingface_hub>=0.34,<1.0
 epilepsy2bids==0.0.7  # SzCORE's own TSV writer and bipolar converter (not from the authors)
