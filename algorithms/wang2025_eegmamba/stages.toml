@@ -1,0 +1,25 @@
+# What `python run.py wang2025_eegmamba <stage>` runs. Every command runs from this folder, in .venv (made by `setup`).
+# {name} is filled from --name on the command line, or from [defaults].
+
+[defaults]
+data_dir = "../../data/BIDS_CHB-MIT"  # CHB-MIT data for finetuning
+preprocessed = "../../data/CHB-MIT_preprocessed"  # output of process1
+model_dir = "result_model"  # finetuned model is saved here
+foundation = "weights"  # pretrained EEGMamba weights
+cuda = "0"
+num_workers = "4"
+
+[stages.setup]
+about = "create .venv with EEGMamba's packages (torch, then mamba-ssm)"
+run = '''
+python -m venv .venv && 4re5
+.venv/bin/pip install -r requirements.txt && 
+.venv/bin/pip install mamba-ssm==2.2.2 --no-build-isolation &&
+mkdir -p "{foundation}" &&
+pip install -U huggingface_hub
+hf download weighting666/EEGMamba --local-dir weights
+'''
+
+[stages.reproduce]
+about = "preprocess (process1, process2), then finetune on CHB-MIT (needs data/chbmit-sample, pretrained weights)"
+run = "bash reproduce/run_all.sh {data_dir} {preprocessed} {model_dir} {foundation}/pretrained_EEGMamba.pth {cuda} {num_workers}"

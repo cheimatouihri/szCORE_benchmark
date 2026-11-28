@@ -1,0 +1,44 @@
+# Paper: Wang, Zhao, Luo, Zhou, Li & Pan (Neural Networks 2025)
+
+*EEGMamba: An EEG foundation model with Mamba.* Neural Networks, 192, 107816.
+DOI: [10.1016/j.neunet.2025.107816](https://doi.org/10.1016/j.neunet.2025.107816)
+
+The authors published their code ([wjq-learning/EEGMamba](https://github.com/wjq-learning/EEGMamba), MIT) and [pre-trained weights](https://huggingface.co/weighting666/EEGMamba/tree/main). This is a **reproduction of their code**;
+every change we made to it is detailed in [What we changed](#what-we-changed).
+
+## What is in this folder
+
+| Item | What it is |
+|---|---|
+| `stages.toml` | The list of stages. Each has a name and the shell command it runs; `[defaults]` gives the values of its options. `python run.py wang2025_eegmamba <name>` runs one |
+| `requirements.txt` | The packages EEGMamba needs, plus SzCORE's `epilepsy2bids` |
+| `upstream/` | The authors' code, with only the modifications needed to run it as part of our pipeline |
+| `reproduce/` | Ours: `run_all.sh` runs preprocessing and then finetuning |
+
+## The paper's method, as the code runs it
+
+| Step | What happens | Where |
+|---|---|---|
+| Data | CHB-MIT dataset for fine-tuning for the downstream seizure-detection task | <not in repo> |
+| Labels | 
+| Windows | 
+| Model | EEG foundation model built on Mamba (state-space) blocks, with a spatio-temporal-adaptive module for variable channel counts and lengths, and a task-aware mixture of experts for multi-task use | `finetune_main.py` and the model code it imports |
+| Evaluation | |
+
+## What we changed
+
+| Change | Where | Why |
+|---|---|---|
+| Python version | N/A | Availability on compute cluster used for testing | 
+| Enforce maximum versions for some dependencies | `requirements.txt` | Version compatibility errors |
+| Initial data loader | `process1_replacement_bids.py` | Support starting from BIDS-compatible dataset format |
+| Use argparse to specify input/output directories | `process2_modified.py` | Support dynamic arguments for input/output |
+
+## How to run
+
+From the repository root (`python run.py wang2025_eegmamba` lists every stage and option):
+
+```bash
+python run.py wang2025_eegmamba setup
+python run.py wang2025_eegmamba reproduce
+```

@@ -1,0 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cu121
+einops
+h5py
+lmdb
+matplotlib
+mne<1.9
+numpy<2
+pandas<2.3
+ptflops
+pyEDFlib
+scikit_learn
+scipy
+torchinfo
+tqdm
+wfdb
+torch==2.1.1
+epilepsy2bids==0.0.7  # SzCORE's own TSV writer and bipolar converter (not from the authors)

@@ -9,6 +9,7 @@ environment and stages.
 | Folder | Paper | Code | Status |
 |---|---|---|---|
 | [`algorithms/shou2025_rocket`](algorithms/shou2025_rocket) | Shou, Fransén & Uribarri, *Computationally Efficient and Generalizable Machine Learning Algorithms for Seizure Detection from EEG Signals*, NeurIPS 2025 TS4H workshop | The authors' code and neccessary changes to reproduce it | TODO: actually reproduce using full tusz data, then test on benchmark |
+| [`algorithms/wang2025_eegmamba`](algorithms/wang2025_eegmamba) | Wang, J., Zhao, S., Luo, Z., Zhou, Y., Li, S., & Pan, G. (2025). EEGMamba: An EEG foundation model with Mamba. Neural Networks, 192, 107816. https://doi.org/10.1016/j.neunet.2025.107816 | The authors' code and neccessary changes to reproduce it | TODO: actually reproduce using full CHB-MIT dataset, then test on benchmark |
 
 ## Layout
 
