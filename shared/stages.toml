@@ -1,0 +1,8 @@
+# What `python run.py shared <stage>` runs, from this folder. {name} is filled from --name or [defaults].
+
+[defaults]
+python = "python3"   # Python 3.10+ for the scoring environment
+
+[stages.setup]
+about = "create .venv-scoring with SzCORE's scorer (used by every algorithm's szcore-score)"
+run = "{python} -m venv .venv-scoring && .venv-scoring/bin/pip install -r requirements-scoring.txt"

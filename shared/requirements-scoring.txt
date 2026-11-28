@@ -1,0 +1,16 @@
+# SzCORE's own scorer (python -m szcore_evaluation), shared by every algorithm. Its own environment: it needs
+# numpy >= 1.26, which paper 2's environment cannot have. timescoring comes from GitHub: szcore-evaluation needs its
+# Scoring class, renamed after the 0.0.7 release (scoring logic unchanged).
+epilepsy2bids==0.0.7
+llvmlite==0.50.0
+numba==0.68.1
+numpy==2.5.5
+pandas==3.1.1
+pyarrow==26.0.1
+pyEDFlib==0.1.42
+python-dateutil==4.0.0
+resampy==0.4.3
+szcore-evaluation @ git+https://github.com/esl-epfl/szcore-evaluation@a3708b83aaa522da58fd38a4c49705f61b17aab4
+termcolor==3.3.0
+timescoring @ git+https://github.com/esl-epfl/timescoring@426f8d2b77974641dc9db71884e0812b249ba93b
+tzdata==2026.6
