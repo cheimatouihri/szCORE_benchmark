@@ -14,5 +14,4 @@ python "$PREFIX/finetune_main.py" \
   --model_dir "$3" \
   --foundation_dir "$4" \
   --cuda "$5" \
-  --num_workers "$6" \
-  --epochs 2
+  --num_workers "$6"
