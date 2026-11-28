@@ -2,7 +2,7 @@
 
 Seizure-detection algorithms from published papers, reproduced the way their authors ran them, then tested on the
 [SzCORE benchmark](https://epilepsybenchmarks.com/benchmark/). Each algorithm has its own folder with its own
-environment; one command runs any stage of any of them.
+environment and stages.
 
 ## Algorithms
 
