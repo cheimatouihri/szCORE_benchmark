@@ -15,6 +15,7 @@ run = '''
 python -m venv .venv &&
 .venv/bin/pip install -r requirements.txt && 
 .venv/bin/pip install mamba-ssm==2.2.2 --no-build-isolation &&
+pip install causal-conv1d==1.4.0 --no-build-isolation &&
 mkdir -p "{foundation}" &&
 pip install -U huggingface_hub
 hf download weighting666/EEGMamba --local-dir {foundation}
