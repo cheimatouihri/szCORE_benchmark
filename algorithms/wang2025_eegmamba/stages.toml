@@ -2,8 +2,8 @@
 # {name} is filled from --name on the command line, or from [defaults].
 
 [defaults]
-data_dir = "../../data/BIDS_CHB-MIT"  # CHB-MIT data for finetuning
-preprocessed = "../../data/CHB-MIT_preprocessed"  # output of process1
+data_dir = "../../data/chbmit"  # CHB-MIT data for finetuning
+preprocessed = "../../data/chbmit_eegmamba_preprocessed"  # output of process1
 model_dir = "result_model"  # finetuned model is saved here
 foundation = "weights"  # pretrained EEGMamba weights
 cuda = "0"
@@ -17,7 +17,7 @@ python -m venv .venv && 4re5
 .venv/bin/pip install mamba-ssm==2.2.2 --no-build-isolation &&
 mkdir -p "{foundation}" &&
 pip install -U huggingface_hub
-hf download weighting666/EEGMamba --local-dir weights
+hf download weighting666/EEGMamba --local-dir {foundation}
 '''
 
 [stages.reproduce]

@@ -22,7 +22,8 @@ every change we made to it is detailed in [What we changed](#what-we-changed).
 | Data | CHB-MIT dataset (16 bipolar montage channels) for fine-tuning for the downstream seizure-detection task | <not in repo> |
 | Windows | 10 seconds at 256 Hz | `process2_modified.py` |
 | Model | EEG foundation model built on Mamba (state-space) blocks, with a spatio-temporal-adaptive module for variable channel counts and lengths, and a task-aware mixture of experts for multi-task use. Pretrained and then fine-tuned for seizure detection task. | `finetune_main.py` and the model code it imports |
-| Evaluation | Accuracy, PR-AUC, ROC-AUC | `finetune_main.py` |
+| Validation | CHB-MIT dataset: subjects 1-19 used for training, 20-21 for validation, and 22-23 for testing | `process2_modified.py` |
+| Performance Metrics | Accuracy, PR-AUC, ROC-AUC | `finetune_main.py` |
 
 ## What we changed
 
