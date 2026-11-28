@@ -14,19 +14,19 @@ environment and stages.
 
 ```
 README.md         this page
-run.py            one command for every algorithm: python run.py <algorithm> <stage>
-data/             the datasets, shared by all algorithms (not in git; see data/README.md)
-shared/           SzCORE's scorer environment, used by every algorithm
+run.py            one command running stages on any of the algorithms: python run.py <algorithm> <stage>
+data/             the datasets (not in the reposiotry; see data/README.md)
+shared/           SzCORE's scorer environment
 algorithms/
-  <paper>/        one folder per paper:
+  <paper>/        one folder per paper/agorithms:
     README.md         the paper's method, what we changed and why, what changed for SzCORE, how to run
     stages.toml       the stages: each a name and the shell command run.py runs for it
     requirements.txt  the algorithm's Python packages
     config.yaml       the paper's settings, used for every run we report
-    upstream/         the authors' code (when published), with our fixes as separate commits
+    upstream/         the authors' code (when published)
     reproduce/        runs the paper's experiment and builds its tables
     szcore/           runs a trained model over a SzCORE dataset, for SzCORE's scorer
-    experiments/      our experiments beyond the paper
+    experiments/      experiments
 ```
 
 Running a stage adds `results/` (our scores), `models/` and the environment `.venv`; only `results/` goes in git.
