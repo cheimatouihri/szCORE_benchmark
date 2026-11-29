@@ -104,7 +104,8 @@ def getSeizureTimes(file_name):
         seizure_times: list of times of seizure onset in seconds
     """
     # read seizure onsets/durations from events.tsv
-    events_file = file_name.replace("_eeg.edf", "_events.tsv")
+    base = file_name.split(".edf")[0]
+    events_file = base.removesuffix("_eeg") + "_events.tsv"
     events = pd.read_csv(events_file, sep='\t')
     event_types = events["eventType"]
     seizure_times = []

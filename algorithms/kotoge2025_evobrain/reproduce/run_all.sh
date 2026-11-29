@@ -6,6 +6,8 @@ CLIP_LEN=12
 
 cd upstream/EvoBrain
 
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+
 python data/resample_signals_modified.py --raw_edf_dir "$1" \
   --save_dir "$2"
 python data/create_annotated_file_markers.py --resampled_dir "$2" \

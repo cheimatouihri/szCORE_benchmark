@@ -31,6 +31,7 @@ def resample_all(raw_edf_dir, save_dir):
             if ".edf" in name:
                 edf_files.append(os.path.join(path, name))
 
+    print(f"Found {len(edf_files)} EDF files in {raw_edf_dir}")
     failed_files = []
     for idx in tqdm(range(len(edf_files))):
         edf_fn = edf_files[idx]
@@ -68,7 +69,7 @@ def resample_all(raw_edf_dir, save_dir):
             print(f"Failed to process {edf_fn}")
             failed_files.append(edf_fn)
 
-    print("DONE. {} files failed.".format(len(failed_files)))
+    print("DONE with resampling. {} files failed.".format(len(failed_files)))
 
 
 if __name__ == "__main__":

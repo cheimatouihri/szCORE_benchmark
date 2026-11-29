@@ -8,7 +8,7 @@ import pickle
 import numpy as np
 
 
-FILE_MARKER_DIR = "./file_markers_detection_modified"
+FILE_MARKER_DIR = "./data/file_markers_detection_modified"
 
 
 def main(
