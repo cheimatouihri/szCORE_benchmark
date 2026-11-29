@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: run_all.sh <preprocessed> <datasets_dir> <model_dir> <foundation> <cuda> <num_workers>
+# usage: run_all.sh <datasets_dir> <preprocessed> <model_dir> <foundation> <cuda> <num_workers>
 set -euo pipefail
 
 PREFIX=upstream/EEGMamba
