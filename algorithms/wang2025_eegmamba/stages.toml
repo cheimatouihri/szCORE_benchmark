@@ -10,7 +10,7 @@ cuda = "0"
 num_workers = "4"
 
 [stages.setup]
-about = "create .venv with EEGMamba's packages (torch, then mamba-ssm)"
+about = "create .venv, install EEGMamba's dependencies, download pre-trained weights"
 run = '''
 python -m venv .venv &&
 .venv/bin/pip install -r requirements.txt && 
@@ -21,5 +21,5 @@ mkdir -p "{foundation}" &&
 '''
 
 [stages.reproduce]
-about = "preprocess (process1, process2), then finetune on CHB-MIT (needs data/chbmit-sample, pretrained weights)"
+about = "preprocess (process1, process2), then finetune on CHB-MIT"
 run = "bash reproduce/run_all.sh {data_dir} {preprocessed} {model_dir} {foundation}/pretrained_EEGMamba.pth {cuda} {num_workers}"

@@ -42,3 +42,23 @@ From the repository root (`python run.py wang2025_eegmamba` lists every stage an
 python run.py wang2025_eegmamba setup
 python run.py wang2025_eegmamba reproduce
 ```
+
+## References
+```bibtex
+@article{wang2025eegmamba,
+  title={EEGMamba: An EEG foundation model with Mamba},
+  author={Wang, Jiquan and Zhao, Sha and Luo, Zhiling and Zhou, Yangxuan and Li, Shijian and Pan, Gang},
+  journal={Neural Networks},
+  pages={107816},
+  year={2025},
+  publisher={Elsevier}
+}
+
+@inproceedings{wang2025cbramod,
+    title={{CB}raMod: A Criss-Cross Brain Foundation Model for {EEG} Decoding},
+    author={Jiquan Wang and Sha Zhao and Zhiling Luo and Yangxuan Zhou and Haiteng Jiang and Shijian Li and Tao Li and Gang Pan},
+    booktitle={The Thirteenth International Conference on Learning Representations},
+    year={2025},
+    url={https://openreview.net/forum?id=NPNUHgHF2w}
+}
+```
