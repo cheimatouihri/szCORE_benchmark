@@ -49,6 +49,7 @@ channels = [
     "C4-P4",
     "P4-O2",
 ]
+ALIASES = {"T3": "T7", "T4": "T8", "T5": "P7", "T6": "P8"}
 SAMPLING_RATE = 256
 
 
@@ -60,6 +61,10 @@ def parse_args():
     parser.add_argument("-i", "--in_dir", required=True, help="Path to directory with output of process1.")
     args = parser.parse_args()
     return args
+
+
+def norm_channel_name(name):
+    return "-".join(ALIASES.get(p, p) for p in name.upper().split("-"))
 
 
 def sub_to_segments(folder, out_folder):
@@ -94,6 +99,11 @@ def sub_to_segments(folder, out_folder):
        'T8-P8-2': array([44.73748474,  0.1953602 ,  0.1953602 , ..., 16.996337  , 22.46642247, 26.37362637]), 
        'metadata': {'seizures': 0, 'times': [], 'channels': ['FP1-F7', 'F7-T7', 'T7-P7', 'P7-O1', 'FP1-F3', 'F3-C3', 'C3-P3', 'P3-O1', 'FP2-F4', 'F4-C4', 'C4-P4', 'P4-O2', 'FP2-F8', 'F8-T8', 'T8-P8', 'P8-O2', 'FZ-CZ', 'CZ-PZ', 'P7-T7', 'T7-FT9', 'FT9-FT10', 'FT10-T8', 'T8-P8-2']}}
         """
+        # normalize channel names
+        metadata = record.pop("metadata")
+        record = {norm_channel_name(k): v for k, v in record.items()}
+        record["metadata"] = metadata
+
         signal = []
         for channel in channels:
             if channel in record:
