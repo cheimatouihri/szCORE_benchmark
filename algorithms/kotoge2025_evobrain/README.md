@@ -29,6 +29,7 @@ code**; every change we made to it is detailed in [What we changed](#what-we-cha
 
 | Change | Where | Why |
 |---|---|---|
+| Relax pinned versions for some dependencies | `requirements.txt` | Version compatibility errors |
 | Channels used in CHB-MIT dataset | `data/constants_modified.py` | Not included in upstream repo |
 | Getting channels and seizure start/end times | `data/data_utils_modified.py` | Support starting from BIDS-compatible dataset format |
 | Run different versions of `getOrderedChannels()` | `data/resample_signals_modified.py` | Support switching between TUH and CHB datasets |
