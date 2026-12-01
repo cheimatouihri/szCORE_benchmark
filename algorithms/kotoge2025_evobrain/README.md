@@ -36,7 +36,8 @@ code**; every change we made to it is detailed in [What we changed](#what-we-cha
 | Script to generate "file markers" | `data/create_annotated_file_markers.py` | Split into train/test sets and generate the annotated "file markers" with binary 0/1 (no seizure/seizure) labels that are hardcoded in the repo for the TUH dataset |
 | Filename parsing | `data/dataloader_detection_modified.py` | Support starting from BIDS-compatible dataset format |
 | Filename parsing and z-normalization | `data/preprocess_detection_modified.py` | Support starting from BIDS-compatible dataset format, perform z-normalization on both TUH and CHB datasets |
-| Remove missing import | `main_modified.py` | dataloader_chb not included in upstream repo |
+| Remove missing imports | `main_modified.py` | dataloader_chb and some baseline comparison models not included in upstream repo |
+| Modify number of Laplacian positional-encoding eigenvectors | `main_modified.py` | Allow code to work on graphs with fewer than 19 nodes (channels) |
 
 ## How to run
 
