@@ -73,8 +73,9 @@ def main():
     args = parse_args()
     existing = [p for p in marker_paths(args.out_dir, args.clip_len) if os.path.exists(p)]
     if existing and not args.overwrite:
-        sys.exit("Marker files already exist, not overwriting:\n  " + "\n  ".join(existing)
+        print("Marker files already exist, not overwriting:\n  " + "\n  ".join(existing)
                  + "\nRerun with --overwrite to regenerate them.")
+        return
 
     rows = label_clips(args.resampled_dir, args.bids_dir, args.clip_len)
 

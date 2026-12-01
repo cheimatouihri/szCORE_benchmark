@@ -5,8 +5,12 @@ set -euo pipefail
 PREFIX=upstream/EEGMamba
 PREPROC_PREFIX="$PREFIX/preprocessing/preprocessing_for_finetuning/CHB-MIT"
 
-python "$PREPROC_PREFIX/process1_modified_bids.py" -i "$1" -o "$2"
-python "$PREPROC_PREFIX/process2_modified.py" -i "$2"
+log() { echo "[$(date '+%F %T')] $*"; }
+
+python "$PREPROC_PREFIX/process1_minmodified.py" -i "$1" -o "$2"
+log "Finished process1; starting process2"
+python "$PREPROC_PREFIX/process2_minmodified.py" -i "$2"
+log "Finished process2; starting finetune"
 python "$PREFIX/finetune_main.py" \
   --downstream_dataset CHB-MIT \
   --datasets_dir "${2}_seg" \
