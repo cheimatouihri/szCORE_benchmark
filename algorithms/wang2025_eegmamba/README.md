@@ -46,12 +46,12 @@ python run.py wang2025_eegmamba reproduce
 ## References
 ```bibtex
 @article{wang2025eegmamba,
-  title={EEGMamba: An EEG foundation model with Mamba},
-  author={Wang, Jiquan and Zhao, Sha and Luo, Zhiling and Zhou, Yangxuan and Li, Shijian and Pan, Gang},
-  journal={Neural Networks},
-  pages={107816},
-  year={2025},
-  publisher={Elsevier}
+    title={EEGMamba: An EEG foundation model with Mamba},
+    author={Wang, Jiquan and Zhao, Sha and Luo, Zhiling and Zhou, Yangxuan and Li, Shijian and Pan, Gang},
+    journal={Neural Networks},
+    pages={107816},
+    year={2025},
+    publisher={Elsevier}
 }
 
 @inproceedings{wang2025cbramod,

@@ -19,7 +19,13 @@ def parse_args():
     p.add_argument("--test_frac", type=float, default=0.15)
     p.add_argument("--dev_frac", type=float, default=0.15)
     p.add_argument("--seed", type=int, default=123)
+    p.add_argument("--overwrite", action="store_true", help="Regenerate marker files even if they already exist.")
     return p.parse_args()
+
+
+def marker_paths(out_dir, clip_len):
+    return [os.path.join(out_dir, f"{split}Set_seq2seq_{clip_len}s_{kind}.txt")
+            for split in ["train", "dev", "test"] for kind in ["sz", "nosz"]]
 
 
 def label_clips(resampled_dir, bids_dir, clip_len):
@@ -65,6 +71,12 @@ def assign_splits(subjects, test_frac, dev_frac, seed):
 
 def main():
     args = parse_args()
+    existing = [p for p in marker_paths(args.out_dir, args.clip_len) if os.path.exists(p)]
+    if existing and not args.overwrite:
+        print("Marker files already exist, not overwriting:\n  " + "\n  ".join(existing)
+                 + "\nRerun with --overwrite to regenerate them.")
+        return
+
     rows = label_clips(args.resampled_dir, args.bids_dir, args.clip_len)
 
     n_sz = sum(r[1] for r in rows)
@@ -88,6 +100,7 @@ def main():
             print(path, len(lines))
 
     print({s: [k for k, v in split_of.items() if v == s] for s in ["train", "dev", "test"]})
+    print("DONE creating annotated file markers.")
 
 
 if __name__ == "__main__":

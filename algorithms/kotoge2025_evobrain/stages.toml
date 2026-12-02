@@ -1,18 +1,22 @@
 # What `python run.py kotoge2025_evobrain <stage>` runs. Every command runs from this folder, in .venv (made by `setup`).
 # {name} is filled from --name on the command line, or from [defaults].
 
+# run_all.sh runs from within upstream/EvoBrain dir
+
 [defaults]
-tusz = "../../data/tusz"  # TUH dataset
-chbmit = "../../data/chbmit"  # CHB-MIT dataset
-resampled = "../../data/chbmit_evobrain_resampled"  # .h5 output of resampling step
-preprocessed = "../../data/chbmit_evobrain_preprocessed"  # .h5 output of FFT preprocessing step
-out_dir = "results"
+tusz = "../../../../data/tusz"  # TUH dataset
+chbmit = "../../../../data/chbmit_bids"  # CHB-MIT dataset
+resampled = "../../../../data/chbmit_evobrain_resampled"  # .h5 output of resampling step
+preprocessed = "../../../../data/chbmit_evobrain_preprocessed"  # .h5 output of FFT preprocessing step
+out_dir = "../../results"
 
 [stages.setup]
 about = "create .venv with EvoBrain's dependencies"
 run = '''
 python -m venv .venv &&
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements.txt &&
+.venv/bin/pip install mamba-ssm==2.2.4 --no-build-isolation &&
+.venv/bin/pip install causal-conv1d==1.4.0 --no-build-isolation
 '''
 
 [stages.reproduce]
