@@ -1,0 +1,30 @@
+# MR-EEGWaveNet reproduction settings. Relative paths are relative to this folder.
+
+# data
+siena_dir: ../../data/raw_siena                   # raw Siena (PN00/, PN01/, ...), 512 Hz EDFs
+cache_dir: ../../data/raw_siena/cache_500hz_all   # training windows written by build_windows.py
+patients: null                                    # null = all 14; or a list, e.g. [PN00, PN09]
+
+# training windows (build_windows.py)
+windows:
+  seizure_stride_s: 2          # 10 s seizure windows, 80% overlap
+  nonseizure_pool_factor: null  
+
+# training (paper / authors' code)
+runs: [0, 1, 2]          # paper: mean of 3 runs
+epochs: 300
+patience: 30
+batch_size: 32
+lr: 1.0e-3
+class_ratio: 2           # 1:2 seizure:non-seizure windows, resampled each epoch
+train_val_ratio: 0.7
+
+# retraining variants: only these settings differ
+variants:
+  original:              # the authors' code as published
+    input_scale: 1.0     # volts
+    trainer: upstream    
+  reproduced:            # + corrections
+    input_scale: 1.0e+6  # microvolts: with volt-scale inputs
+    trainer: fixed       # reproduce/trainer_fixed.py: early stopping could return the untrained model
+    # perhaps implementing patience/warm-up intent

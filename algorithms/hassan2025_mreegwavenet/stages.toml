@@ -1,0 +1,27 @@
+# Stages of the MR-EEGWaveNet reproduction, in the order they are run:
+#     python run.py hassan2025_mreegwavenet <stage>
+# Data paths, patients, runs and training settings are in config.yaml.
+
+[stages.setup]
+about = "create .venv and install requirements.txt"
+run = "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+
+[stages.evaluate-released]
+about = "1. run the authors' released LOSO models on Siena (results/released)"
+run = "python reproduce/evaluate_released.py"
+
+[stages.build-windows]
+about = "2. cut the training windows of all 14 patients once (cache_dir)"
+run = "python reproduce/build_windows.py"
+
+[stages.train-original]
+about = "3. retrain with the authors' code as published (results/original)"
+run = "python reproduce/train_loso.py original"
+
+[stages.train-reproduced]
+about = "4. retrain with our documented corrections (results/reproduced)"
+run = "python reproduce/train_loso.py reproduced"
+
+[stages.compare]
+about = "5. table and plot: paper vs released vs retrained (results/comparison.*)"
+run = "python reproduce/compare.py"
