@@ -5,7 +5,8 @@ set -euo pipefail
 
 PREFIX=upstream/EEGMamba
 PREPROC_PREFIX="$PREFIX/preprocessing/preprocessing_for_finetuning/CHB-MIT"
-seeds=(3407 0 1 2 3)
+# seeds=(3407 0 1 2 3)
+seeds = (3407)
 
 log() { echo "[$(date '+%F %T')] $*"; }
 
@@ -18,11 +19,11 @@ for seed in "${seeds[@]}"; do
     --downstream_dataset CHB-MIT \
     --datasets_dir "${2}_seg" \
     --num_of_classes 2 \
-    --model_dir "$3/deterministic_seed_${SEED}" \
+    --model_dir "$3/deterministic_seed_${seed}" \
     --foundation_dir "$4" \
     --cuda "$5" \
     --num_workers "$6" \
-    --seed "$SEED" \
-    --results_json "$3/deterministic_seed_${SEED}/results.json"
+    --seed "$seed" \
+    --results_json "$3/deterministic_seed_${seed}/results.json"
     log "FINISHED finetune with seed=$seed"
 done
