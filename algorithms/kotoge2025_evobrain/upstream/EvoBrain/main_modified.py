@@ -15,9 +15,7 @@ from json import dumps
 from model.gru_gcn import GRU_GCN_classification
 from model.DCRNN import DCRNNModel_classification, DCRNNModel_nextTimePred
 from model.EvoBrain import EvoBrain_classification
-from model.EGCN import EvolveGCN_Model_classification
 from model.BIOT import BIOTClassifier
-from model.graphs4mer import GraphS4mer
 from model.lstm import LSTMModel
 from model.cnnlstm import CNN_LSTM
 from tensorboardX import SummaryWriter
@@ -111,7 +109,9 @@ def main(args):
     elif args.model_name == "evobrain":
         if args.agg != "max":
             log.info("Using EvoBrain with aggregation method: {}".format(args.agg))
-        model = EvoBrain_classification(args=args, num_classes=args.num_classes, device=device)
+        num_eigenvectors = min(16, args.num_nodes - 3)
+        model = EvoBrain_classification(args=args, num_classes=args.num_classes, device=device,
+                                        num_eigenvectors=num_eigenvectors)
     elif args.model_name == "graphs4mer":
         model = GraphS4mer(num_classes=args.num_classes, max_seq_len=args.max_seq_len, num_nodes=args.num_nodes)
     elif args.model_name == "gru_gcn":

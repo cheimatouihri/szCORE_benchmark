@@ -5,7 +5,7 @@
 
 [defaults]
 tusz = "../../../../data/tusz"  # TUH dataset
-chbmit = "../../../../data/chbmitsample"  # CHB-MIT dataset
+chbmit = "../../../../data/chbmit_bids"  # CHB-MIT dataset
 resampled = "../../../../data/chbmit_evobrain_resampled"  # .h5 output of resampling step
 preprocessed = "../../../../data/chbmit_evobrain_preprocessed"  # .h5 output of FFT preprocessing step
 out_dir = "../../results"
