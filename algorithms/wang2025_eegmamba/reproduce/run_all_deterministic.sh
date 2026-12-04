@@ -6,7 +6,7 @@ set -euo pipefail
 PREFIX=upstream/EEGMamba
 PREPROC_PREFIX="$PREFIX/preprocessing/preprocessing_for_finetuning/CHB-MIT"
 # seeds=(3407 0 1 2 3)
-seeds = (3407)
+seeds=(3407)
 
 log() { echo "[$(date '+%F %T')] $*"; }
 
