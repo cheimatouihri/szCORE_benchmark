@@ -25,7 +25,7 @@ import numpy as np
 import torch
 
 from datasets import chb_dataset_reproducible
-from finetune_trainer_comparison import Trainer
+from finetune_trainer import Trainer
 from models import model_for_chb_deterministic
 
 

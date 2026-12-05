@@ -8,6 +8,9 @@ model_dir = "result_model"  # finetuned model is saved here
 foundation = "weights"  # pretrained EEGMamba weights
 cuda = "0"
 num_workers = "4"
+bids_dataset = "../../data/bids/siena"  # path to BIDS-format dataset for SzCORE evaluation
+szcore_dir = "szcore/predictions"  # output directory for SzCORE prediction TSVs
+model_name = ""  # .pth filename of specific saved model to evaluate against SzCORE
 
 [stages.setup]
 about = "create .venv, install EEGMamba's dependencies, download pre-trained weights"
@@ -23,3 +26,12 @@ mkdir -p "{foundation}" &&
 [stages.reproduce]
 about = "preprocess (process1, process2), then finetune on CHB-MIT"
 run = "bash reproduce/run_all.sh {data_dir} {preprocessed} {model_dir} {foundation}/pretrained_EEGMamba.pth {cuda} {num_workers}"
+
+[stages.szcore-predict]
+about = "evaluate provided model .pth against SzCORE, with different thresholds"
+run = "python szcore/szcore_predict.py {bids_dataset} {szcore_dir} {model_dir}/{model_name} 0.3,0.5,0.7,0.9"
+
+[stages.szcore-score]
+about = "score TSVs for data/{bids_dataset} with SzCORE's own scorer"
+env = "scoring"
+run = "python -m szcore_evaluation {bids_dataset} {szcore_dir} {szcore_dir}/szcorescore_{$(basename {bids_dataset})}.json"
