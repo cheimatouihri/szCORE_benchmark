@@ -9,13 +9,17 @@ import torch.optim as optim
 import math
 import utils
 from data.dataloader_detection_modified import load_dataset_detection
+# from data.dataloader_chb import load_dataset_chb
+# from data.dataloader_prediction import load_dataset_prediction
 from args import get_args
 from collections import OrderedDict
 from json import dumps
 from model.gru_gcn import GRU_GCN_classification
 from model.DCRNN import DCRNNModel_classification, DCRNNModel_nextTimePred
 from model.EvoBrain import EvoBrain_classification
+# from model.EGCN import EvolveGCN_Model_classification
 from model.BIOT import BIOTClassifier
+# from model.graphs4mer import GraphS4mer
 from model.lstm import LSTMModel
 from model.cnnlstm import CNN_LSTM
 from tensorboardX import SummaryWriter
@@ -56,15 +60,17 @@ def main(args):
 
     # Build dataset
     log.info('Building dataset...')
-    if args.task == 'detection':
-        dataloaders, datasets, scaler = load_dataset_detection(
+    if args.dataset == 'CHBMIT':
+        print("Loading CHBMIT dataset...")
+        dataloaders, datasets, scaler = load_dataset_chb(
+            task = args.task,
             input_dir=args.input_dir,
             raw_data_dir=args.raw_data_dir,
             train_batch_size=args.train_batch_size,
             test_batch_size=args.test_batch_size,
             time_step_size=args.time_step_size,
             max_seq_len=args.max_seq_len,
-            standardize=True,
+            standardize=False,
             num_workers=args.num_workers,
             augmentation=args.data_augment,
             adj_mat_dir='./data/electrode_graph/adj_mx_3d.pkl',
@@ -75,29 +81,50 @@ def main(args):
             sampling_ratio=1,
             seed=123,
             preproc_dir=args.preproc_dir)
+    else: #TUSZ
+        print("Loading TUSZ dataset...")
+        if args.task == 'detection':
+            dataloaders, datasets, scaler = load_dataset_detection(
+                input_dir=args.input_dir,
+                raw_data_dir=args.raw_data_dir,
+                train_batch_size=args.train_batch_size,
+                test_batch_size=args.test_batch_size,
+                time_step_size=args.time_step_size,
+                max_seq_len=args.max_seq_len,
+                standardize=True,
+                num_workers=args.num_workers,
+                augmentation=args.data_augment,
+                adj_mat_dir='./data/electrode_graph/adj_mx_3d.pkl',
+                graph_type=args.graph_type,
+                top_k=args.top_k,
+                filter_type=args.filter_type,
+                use_fft=args.use_fft,
+                sampling_ratio=1,
+                seed=123,
+                preproc_dir=args.preproc_dir)
 
-    
-    elif args.task == 'prediction':
-        dataloaders, datasets, scaler = load_dataset_prediction(
-            input_dir=args.input_dir,
-            raw_data_dir=args.raw_data_dir,
-            train_batch_size=args.train_batch_size,
-            test_batch_size=args.test_batch_size,
-            time_step_size=args.time_step_size,
-            max_seq_len=args.max_seq_len,
-            standardize=True,
-            num_workers=args.num_workers,
-            augmentation=args.data_augment,
-            adj_mat_dir='./data/electrode_graph/adj_mx_3d.pkl',
-            graph_type=args.graph_type,
-            top_k=args.top_k,
-            filter_type=args.filter_type,
-            use_fft=args.use_fft,
-            sampling_ratio=1,
-            seed=123,
-            preproc_dir=args.preproc_dir)
-    else:
-        raise NotImplementedError
+        
+        elif args.task == 'prediction':
+            dataloaders, datasets, scaler = load_dataset_prediction(
+                input_dir=args.input_dir,
+                raw_data_dir=args.raw_data_dir,
+                train_batch_size=args.train_batch_size,
+                test_batch_size=args.test_batch_size,
+                time_step_size=args.time_step_size,
+                max_seq_len=args.max_seq_len,
+                standardize=True,
+                num_workers=args.num_workers,
+                augmentation=args.data_augment,
+                adj_mat_dir='./data/electrode_graph/adj_mx_3d.pkl',
+                graph_type=args.graph_type,
+                top_k=args.top_k,
+                filter_type=args.filter_type,
+                use_fft=args.use_fft,
+                sampling_ratio=1,
+                seed=123,
+                preproc_dir=args.preproc_dir)
+        else:
+            raise NotImplementedError
 
     # Build model
     log.info('Building model...')
@@ -109,9 +136,7 @@ def main(args):
     elif args.model_name == "evobrain":
         if args.agg != "max":
             log.info("Using EvoBrain with aggregation method: {}".format(args.agg))
-        num_eigenvectors = min(16, args.num_nodes - 3)
-        model = EvoBrain_classification(args=args, num_classes=args.num_classes, device=device,
-                                        num_eigenvectors=num_eigenvectors)
+        model = EvoBrain_classification(args=args, num_classes=args.num_classes, device=device)
     elif args.model_name == "graphs4mer":
         model = GraphS4mer(num_classes=args.num_classes, max_seq_len=args.max_seq_len, num_nodes=args.num_nodes)
     elif args.model_name == "gru_gcn":

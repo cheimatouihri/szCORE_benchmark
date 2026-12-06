@@ -96,25 +96,16 @@ def getOrderedChannelsCHB(file_name, verbose, labels_object, channel_names):
     return ordered_channels
 
 
-def getSeizureTimes(file_name):
-    """
-    Args:
-        file_name: edf file name
-    Returns:
-        seizure_times: list of times of seizure onset in seconds
-    """
-    # read seizure onsets/durations from events.tsv
-    base = file_name.split(".edf")[0]
-    events_file = base.removesuffix("_eeg") + "_events.tsv"
-    events = pd.read_csv(events_file, sep='\t')
-    event_types = events["eventType"]
-    seizure_times = []
-    # keep only events where seizure occurred
-    is_seizure = event_types.str.contains("sz")
-    sz = events[is_seizure]
-    for o,d in zip(sz["onset"], sz["duration"]):
-        seizure_times.append([float(o), float(o) + float(d)])
-    return seizure_times
+def getSeizureTimes(edf_path):
+    times = []
+    with open(edf_path.split(".edf")[0] + ".csv_bi") as f:
+        for line in f:
+            if line.startswith("#") or line.startswith("channel"):
+                continue
+            p = line.strip().split(",")
+            if len(p) >= 4 and p[3] == "seiz":
+                times.append([float(p[1]), float(p[2])])
+    return times
 
 
 def getSeizureClass(file_name, target_labels_dict=None, file_type="edf"):
