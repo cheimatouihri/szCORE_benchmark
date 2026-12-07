@@ -28,8 +28,17 @@ def marker_paths(out_dir, clip_len):
             for split in ["train", "dev", "test"] for kind in ["sz", "nosz"]]
 
 
+def official_split(edf_path, root_dir):
+    """Official TUH split from the folder the EDF sits in (train/dev/eval); eval -> test."""
+    parts = os.path.relpath(edf_path, root_dir).split(os.sep)
+    split = next((p for p in parts if p in ("train", "dev", "eval")), None)
+    if split is None:
+        raise ValueError(f"No train/dev/eval folder found in path: {edf_path}")
+    return "test" if split == "eval" else split
+
+
 def label_clips(resampled_dir, bids_dir, clip_len):
-    """Return rows of [clip_name, label, subject] for every complete clip."""
+    """Return rows of [clip_name, label, subject, split] for every complete clip."""
     # basename -> full edf path (events.tsv sits next to it)
     edf_paths = {}
     for path, _, files in os.walk(bids_dir):
@@ -47,6 +56,7 @@ def label_clips(resampled_dir, bids_dir, clip_len):
         seizure_times = getSeizureTimes(edf_paths[base])
         n_clips = n_samples // (FREQUENCY * clip_len)
         subject = base.split("_")[0]
+        split = official_split(edf_paths[base], bids_dir)
         for idx in range(n_clips):
             start, end = idx * clip_len, (idx + 1) * clip_len
             label = 0
@@ -54,19 +64,8 @@ def label_clips(resampled_dir, bids_dir, clip_len):
                 if not ((end < s) or (start > e)):
                     label = 1
                     break
-            rows.append([f"{base}.edf_{idx}.h5", label, subject])
+            rows.append([f"{base}.edf_{idx}.h5", label, subject, split])
     return rows
-
-
-def assign_splits(subjects, test_frac, dev_frac, seed):
-    subjects = sorted(subjects)
-    random.Random(seed).shuffle(subjects)
-    n_test = max(1, round(len(subjects) * test_frac))
-    n_dev = max(1, round(len(subjects) * dev_frac))
-    split_of = {}
-    for i, s in enumerate(subjects):
-        split_of[s] = "test" if i < n_test else "dev" if i < n_test + n_dev else "train"
-    return split_of
 
 
 def main():
@@ -82,12 +81,10 @@ def main():
     n_sz = sum(r[1] for r in rows)
     print(f"{len(rows)} clips, {n_sz} seizure ({100 * n_sz / len(rows):.1f}%)")
 
-    split_of = assign_splits({r[2] for r in rows}, args.test_frac, args.dev_frac, args.seed)
-
     out = collections.defaultdict(list)
-    for name, label, subj in rows:
+    for name, label, subj, split in rows:
         kind = "sz" if label == 1 else "nosz"
-        out[(split_of[subj], kind)].append(f"{name},{label}")
+        out[(split, kind)].append(f"{name},{label}")
 
     os.makedirs(args.out_dir, exist_ok=True)
     for split in ["train", "dev", "test"]:
@@ -99,7 +96,7 @@ def main():
                 f.write("\n".join(lines) + ("\n" if lines else ""))
             print(path, len(lines))
 
-    print({s: [k for k, v in split_of.items() if v == s] for s in ["train", "dev", "test"]})
+    print({s: sorted({r[2] for r in rows if r[3] == s}) for s in ["train", "dev", "test"]})
     print("DONE creating annotated file markers.")
 
 

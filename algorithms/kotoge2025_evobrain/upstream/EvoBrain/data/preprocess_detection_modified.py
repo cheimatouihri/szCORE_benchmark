@@ -8,6 +8,7 @@ import pickle
 import numpy as np
 
 
+# Note: Small bugfix: Had to add data/ to path:
 FILE_MARKER_DIR = "./data/file_markers_detection_modified"
 
 

@@ -2,7 +2,7 @@ import sys
 sys.path.append('../')
 import pyedflib
 import utils
-from data.constants_modified import INCLUDED_CHANNELS_CHB as INCLUDED_CHANNELS, FREQUENCY
+from constants import INCLUDED_CHANNELS, FREQUENCY
 from utils import StandardScaler
 from torch.utils.data import Dataset, DataLoader
 import torch
@@ -188,11 +188,11 @@ class SeizureDataset(Dataset):
         self.preproc_dir = preproc_dir
 
         # get full paths to all raw edf files
-        self.edf_paths = {}
+        self.edf_files = []
         for path, subdirs, files in os.walk(raw_data_dir):
             for name in files:
-                if name.endswith(".edf"):
-                    self.edf_paths[name[:-4]] = os.path.join(path, name)
+                if ".edf" in name:
+                    self.edf_files.append(os.path.join(path, name))
 
         seizure_file = os.path.join(
             FILEMARKER_DIR,
@@ -371,7 +371,10 @@ class SeizureDataset(Dataset):
 
         clip_idx = int(h5_fn.split('_')[-1].split('.h5')[0])
 
-        edf_file = self.edf_paths[h5_fn.split('.edf')[0]]
+        edf_file = [file for file in self.edf_files if h5_fn.split('.edf')[
+            0] + '.edf' in file]
+        assert len(edf_file) == 1
+        edf_file = edf_file[0]
 
         # preprocess
         if self.preproc_dir is None:
