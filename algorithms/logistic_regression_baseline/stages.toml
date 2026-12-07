@@ -1,0 +1,37 @@
+# What `python run.py logistic_regression_baseline <stage>` runs. Every command runs from this folder, in .venv (made by `setup`).
+
+[defaults]
+bids_dataset_names = ["chbmit", "dianalund", "seizeit", "siena", "tuh"]
+bids_path = "../../data/bids"  # path to BIDS-format dataset dirs for training and for SzCORE evaluation
+preprocessed = "../../data/baseline_preprocessed"
+szcore_dir = "szcore/predictions"  # output directory for SzCORE prediction TSVs
+model_path = ""  # path+filename of specific saved model to evaluate against SzCORE
+thr = ""  # seizure/non-seizure binary prediction threshold
+
+[stages.setup]
+about = "create .venv, install dependencies"
+run = '''
+python -m venv .venv &&
+.venv/bin/pip install -r requirements.txt
+'''
+
+[stages.train]
+about = "train baseline logistic regression model"
+run = ''''
+python preprocess.py -i {bids_path}/{bids_dataset_names[0]} -o {preprocessed}
+python logistic_regression.py -i {preprocessed}
+'''
+
+[stages.szcore-predict]
+about = "generate prediction TSVs for dataset BIDS datasets using provided model and threshold to evaluate against SzCORE"
+run = '''
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[1]} -o {szcore_dir}/{bids_dataset_names[1]} -m {model_path} -t {thr}
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[2]} -o {szcore_dir}/{bids_dataset_names[2]} -m {model_path} -t {thr}
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[3]} -o {szcore_dir}/{bids_dataset_names[3]} -m {model_path} -t {thr}
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[4]} -o {szcore_dir}/{bids_dataset_names[4]} -m {model_path} -t {thr}
+'''
+
+[stages.szcore-score]
+about = "score TSVs for BIDS datasets with SzCORE's own scorer"
+env = "scoring"
+run = "python -m szcore_evaluation {bids_dataset} {szcore_dir}/{bids_dataset_name}/thr_{thr} {szcore_dir}/szcorescore_{bids_dataset_name}_{thr}.json"
