@@ -8,14 +8,21 @@ model_dir = "result_model"  # finetuned model is saved here
 foundation = "weights"  # pretrained EEGMamba weights
 cuda = "0"
 num_workers = "4"
+bids_dataset_names = ["chbmit", "dianalund", "seizeit", "siena", "tuh"]
+bids_path = "../../data/bids"  # path to BIDS-format dataset dirs for SzCORE evaluation
+szcore_dir = "szcore/predictions"  # output directory for SzCORE prediction TSVs
+model_name = "deterministic_seed_3407/fixed_val_selection_epoch1_acc_0.63620_pr_0.34086_roc_0.92551.pth"  # .pth filename of specific saved model to evaluate against SzCORE
+thr = "0.3,0.5,0.7,0.9"  # SzCORE prediction threshold. Can be multiple comma-separated.
 
 [stages.setup]
 about = "create .venv, install EEGMamba's dependencies, download pre-trained weights"
 run = '''
 python -m venv .venv &&
-.venv/bin/pip install -r requirements.txt && 
-.venv/bin/pip install mamba-ssm==2.2.2 --no-build-isolation &&
-.venv/bin/pip install causal-conv1d==1.4.0 --no-build-isolation &&
+.venv/bin/pip install --no-cache-dir torch==2.1.1+cu118 --extra-index-url https://download.pytorch.org/whl/cu118 &&
+.venv/bin/pip install --no-cache-dir "numpy<2" https://github.com/state-spaces/mamba/releases/download/v2.2.4/mamba_ssm-2.2.4%2Bcu11torch2.1cxx11abiFALSE-cp310-cp310-linux_x86_64.whl &&
+.venv/bin/pip install --no-cache-dir -r requirements.txt &&
+.venv/bin/pip install --no-cache-dir transformers==4.46.3 &&
+.venv/bin/pip install --no-cache-dir "huggingface_hub>=0.34" &&
 mkdir -p "{foundation}" &&
 .venv/bin/hf download weighting666/EEGMamba --local-dir {foundation}
 '''
@@ -23,3 +30,30 @@ mkdir -p "{foundation}" &&
 [stages.reproduce]
 about = "preprocess (process1, process2), then finetune on CHB-MIT"
 run = "bash reproduce/run_all.sh {data_dir} {preprocessed} {model_dir} {foundation}/pretrained_EEGMamba.pth {cuda} {num_workers}"
+
+[stages.szcore-predict]
+about = "generate prediction TSVs for BIDS datasets using provided model .pth, using different thresholds, to evaluate against SzCORE"
+# skip CHB-MIT and Siena because EEGMamba was trained on them
+run = '''
+python szcore/szcore_predict.py {bids_path}/{bids_dataset_names[1]} {szcore_dir}/{bids_dataset_names[1]} {model_dir}/{model_name} {thr}
+python szcore/szcore_predict.py {bids_path}/{bids_dataset_names[2]} {szcore_dir}/{bids_dataset_names[2]} {model_dir}/{model_name} {thr}
+python szcore/szcore_predict.py {bids_path}/{bids_dataset_names[4]} {szcore_dir}/{bids_dataset_names[4]} {model_dir}/{model_name} {thr}
+'''
+
+[stages.szcore-score]
+about = "score TSVs for BIDS datasets with SzCORE's own scorer"
+env = "scoring"
+run = '''
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[1]} {szcore_dir}/{bids_dataset_names[1]}/thr_0.3 {szcore_dir}/szcorescore_{bids_dataset_names[1]}_0.3.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[1]} {szcore_dir}/{bids_dataset_names[1]}/thr_0.5 {szcore_dir}/szcorescore_{bids_dataset_names[1]}_0.5.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[1]} {szcore_dir}/{bids_dataset_names[1]}/thr_0.7 {szcore_dir}/szcorescore_{bids_dataset_names[1]}_0.7.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[1]} {szcore_dir}/{bids_dataset_names[1]}/thr_0.9 {szcore_dir}/szcorescore_{bids_dataset_names[1]}_0.9.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[2]} {szcore_dir}/{bids_dataset_names[2]}/thr_0.3 {szcore_dir}/szcorescore_{bids_dataset_names[2]}_0.3.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[2]} {szcore_dir}/{bids_dataset_names[2]}/thr_0.5 {szcore_dir}/szcorescore_{bids_dataset_names[2]}_0.5.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[2]} {szcore_dir}/{bids_dataset_names[2]}/thr_0.7 {szcore_dir}/szcorescore_{bids_dataset_names[2]}_0.7.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[2]} {szcore_dir}/{bids_dataset_names[2]}/thr_0.9 {szcore_dir}/szcorescore_{bids_dataset_names[2]}_0.9.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[4]} {szcore_dir}/{bids_dataset_names[4]}/thr_0.3 {szcore_dir}/szcorescore_{bids_dataset_names[4]}_0.3.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[4]} {szcore_dir}/{bids_dataset_names[4]}/thr_0.5 {szcore_dir}/szcorescore_{bids_dataset_names[4]}_0.5.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[4]} {szcore_dir}/{bids_dataset_names[4]}/thr_0.7 {szcore_dir}/szcorescore_{bids_dataset_names[4]}_0.7.json
+python -m szcore_evaluation {bids_path}/{bids_dataset_names[4]} {szcore_dir}/{bids_dataset_names[4]}/thr_0.9 {szcore_dir}/szcorescore_{bids_dataset_names[4]}_0.9.json
+'''
