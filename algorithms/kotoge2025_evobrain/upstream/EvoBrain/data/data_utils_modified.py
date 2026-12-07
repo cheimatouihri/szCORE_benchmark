@@ -6,7 +6,7 @@ import pandas as pd
 
 sys.path.append("../")
 import pyedflib
-from data.constants_modified import INCLUDED_CHANNELS, FREQUENCY, ALL_LABEL_DICT, INCLUDED_CHANNELS_CHB
+from data.constants import ALL_LABEL_DICT
 from scipy.fftpack import fft
 from scipy.signal import resample, correlate
 
