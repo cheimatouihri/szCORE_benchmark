@@ -5,7 +5,8 @@ bids_dataset_names = ["chbmit", "dianalund", "seizeit", "siena", "tuh"]
 bids_path = "../../data/bids"  # path to BIDS-format dataset dirs for training and for SzCORE evaluation
 preprocessed = "../../data/baseline_preprocessed"
 szcore_dir = "szcore/predictions"  # output directory for SzCORE prediction TSVs
-model_path = ""  # path+filename of specific saved model to evaluate against SzCORE
+model_dir = "result_model"  # model is saved here
+model_name = ""  # filename of saved model to evaluate against SzCORE
 thr = ""  # seizure/non-seizure binary prediction threshold
 
 [stages.setup]
@@ -19,16 +20,16 @@ python -m venv .venv &&
 about = "train baseline logistic regression model"
 run = ''''
 python preprocess.py -i {bids_path}/{bids_dataset_names[0]} -o {preprocessed}
-python logistic_regression.py -i {preprocessed}
+python logistic_regression.py -i {preprocessed} -o {model_dir}
 '''
 
 [stages.szcore-predict]
 about = "generate prediction TSVs for dataset BIDS datasets using provided model and threshold to evaluate against SzCORE"
 run = '''
-python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[1]} -o {szcore_dir}/{bids_dataset_names[1]} -m {model_path} -t {thr}
-python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[2]} -o {szcore_dir}/{bids_dataset_names[2]} -m {model_path} -t {thr}
-python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[3]} -o {szcore_dir}/{bids_dataset_names[3]} -m {model_path} -t {thr}
-python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[4]} -o {szcore_dir}/{bids_dataset_names[4]} -m {model_path} -t {thr}
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[1]} -o {szcore_dir}/{bids_dataset_names[1]} -m {model_dir}/{model_name} -t {thr}
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[2]} -o {szcore_dir}/{bids_dataset_names[2]} -m {model_dir}/{model_name} -t {thr}
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[3]} -o {szcore_dir}/{bids_dataset_names[3]} -m {model_dir}/{model_name} -t {thr}
+python szcore/szcore_predict.py -i {bids_path}/{bids_dataset_names[4]} -o {szcore_dir}/{bids_dataset_names[4]} -m {model_dir}/{model_name} -t {thr}
 '''
 
 [stages.szcore-score]

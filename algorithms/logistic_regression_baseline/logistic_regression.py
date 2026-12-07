@@ -36,6 +36,7 @@ def parse_args():
         description=("Run basic logistic regression model on preprocessed EEG files.")
     )
     parser.add_argument("-i", "--in_dir", required=True, help="Path to directory containing preprocessed .pkl files from EEG data.")
+    parser.add_argument("-o", "--out_dir", required=True, help="Path to output directory to save model to.")
     args = parser.parse_args()
     return args
 
@@ -118,11 +119,13 @@ def main():
     # logreg_evaluate(model, tx, y)
 
     # output model so it can be loaded later to do prediction/evaluation
+    os.makedirs(args.out_dir, exist_ok=True)
+    model_path = os.path.join(args.out_dir, "logreg_chbmit.joblib")
     joblib.dump(
         {"model": model, "channels": CHANNELS, "fs": FREQ, "window_s": SEGMENT_DUR, "threshold": threshold},
-        "logreg_chbmit.joblib",
+        model_path,
     )
-    print(f"Saved model with threshold {threshold:.4f}")
+    print(f"Saved model with threshold {threshold:.4f} to {model_path}")
 
     # Evaluation approach follows the SzCORE framework: 
     # Train on one dataset (CHB-MIT), test on all other datasets in the benchmark.
