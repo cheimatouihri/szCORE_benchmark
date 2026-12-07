@@ -16,7 +16,7 @@ import scipy.signal
 from pathlib import Path
 import networkx as nx
 import matplotlib.pyplot as plt
-from data.data_utils import comp_xcorr, keep_topk, computeFFT, getSeizureTimes, get_swap_pairs
+from data.data_utils_modified import comp_xcorr, keep_topk, computeFFT, getSeizureTimes, get_swap_pairs
 
 repo_paths = str(Path.cwd()).split('EvoBrain')
 repo_paths = Path(repo_paths[0]).joinpath('EvoBrain')

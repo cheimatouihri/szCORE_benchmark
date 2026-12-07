@@ -19,7 +19,7 @@ class Trainer(object):
         # data_loader['test']). We keep that object unchanged so train_for_multiclass / train_for_regression behave
         # exactly as upstream, and add val_eval_fixed (built on the real validation set). train_for_binaryclass (the
         # CHB-MIT path) tracks both selections side by side so they can be compared.
-        self.val_eval = Evaluator(params, self.data_loader['test'])  # upstream behaviour (buggy: test set)
+        self.val_eval = Evaluator(params, self.data_loader['test'])  # original upstream behaviour (test set)
         self.val_eval_fixed = Evaluator(params, self.data_loader['val'])  # fixed: validation set
         self.test_eval = Evaluator(params, self.data_loader['test'])
 
@@ -150,7 +150,7 @@ class Trainer(object):
     def train_for_binaryclass(self):
         """Fine-tune and select the best epoch with two criteria, tracked side by side:
 
-        - 'buggy_test_selection': best ROC-AUC on the TEST set (the authors' code, since val_eval uses the test set).
+        - 'orig_test_selection': best ROC-AUC on the TEST set (the authors' code, since val_eval uses the test set).
         - 'fixed_val_selection' : best ROC-AUC on the VALIDATION set (the fix).
 
         Both selections come from the same training run (selection does not affect training), so the difference
@@ -158,7 +158,7 @@ class Trainer(object):
         the final metrics of both selected models.
         """
         selections = {
-            'buggy_test_selection': {'evaluator': self.val_eval, 'label': 'TEST set (upstream, buggy)'},
+            'orig_test_selection': {'evaluator': self.val_eval, 'label': 'TEST set (original upstream)'},
             'fixed_val_selection': {'evaluator': self.val_eval_fixed, 'label': 'VAL set (fixed)'},
         }
         for s in selections.values():
@@ -231,10 +231,10 @@ class Trainer(object):
                     'checkpoint': model_path,
                 }
 
-        b, f = results['buggy_test_selection'], results['fixed_val_selection']
+        b, f = results['orig_test_selection'], results['fixed_val_selection']
         print("***************************Comparison************************")
         print("{:<22} {:>6} {:>9} {:>9} {:>9}".format('selection', 'epoch', 'test_acc', 'test_pr', 'test_roc'))
-        for name, r in (('buggy_test_selection', b), ('fixed_val_selection', f)):
+        for name, r in (('orig_test_selection', b), ('fixed_val_selection', f)):
             print("{:<22} {:>6} {:>9.5f} {:>9.5f} {:>9.5f}".format(
                 name, r['best_epoch'], r['test']['acc'], r['test']['pr_auc'], r['test']['roc_auc']))
         return results
