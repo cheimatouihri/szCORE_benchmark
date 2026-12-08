@@ -38,6 +38,7 @@ code**; every change we made to it is detailed in [What we changed](#what-we-cha
 | Filename parsing and z-normalization | `data/preprocess_detection_modified.py` | Support starting from BIDS-compatible dataset format, perform z-normalization on both TUH and CHB datasets |
 | Remove missing imports | `main_modified.py` | dataloader_chb and some baseline comparison models not included in upstream repo |
 | Modify number of Laplacian positional-encoding eigenvectors | `main_modified.py` | Allow code to work on graphs with fewer than 19 nodes (channels) |
+| Implement checkpoints | `main_modified.py` and `utils_modified.py` | Allow code to be automatically resumed on RCP |
 
 ## How to run
 
