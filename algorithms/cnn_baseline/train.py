@@ -8,7 +8,12 @@
 import argparse
 import os
 import pickle
+import random
 import time
+
+# needed for deterministic GPU matrix multiplications; must be set before torch initializes CUDA
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset, TensorDataset
@@ -17,15 +22,16 @@ from sklearn.metrics import precision_recall_curve
 from constants import *
 
 
+SEED = 0
 SCALE = 100.0  # raw signal is in uV; divided by this inside the model (as in the EEGMamba pipeline)
 BATCH_SIZE = 64
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # using hyperparameter values from lab 8
 optimizer_kwargs = dict(
-    lr=1e-4,
+    lr=1e-3,
     weight_decay=1e-3,
 )
-NUM_EPOCHS = 5
+NUM_EPOCHS = 10
 START_TIME = time.time()
 
 
@@ -35,19 +41,41 @@ def log(msg):
 
 
 def parse_args():
+    """ Parses arguments. """
     parser = argparse.ArgumentParser(
         description=("Train a basic 1D CNN on preprocessed EEG files.")
     )
     parser.add_argument("-i", "--in_dir", required=True, help="Path to directory containing preprocessed .pkl files from EEG data.")
     parser.add_argument("-o", "--out_dir", required=True, help="Path to output directory to save model to.")
+    parser.add_argument("--num_threads", type=int, default=None,
+                        help="Fix the number of CPU threads (results can differ between thread counts). Default: PyTorch's default.")
     args = parser.parse_args()
     return args
+
+
+def set_deterministic(num_threads=None):
+    """ Seeds the random number generators and forces deterministic algorithms. """
+    random.seed(SEED)
+    np.random.seed(SEED)
+    torch.manual_seed(SEED)  # also seeds all GPUs
+    torch.use_deterministic_algorithms(True)  # raises an error if an operation has no deterministic version
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    if num_threads is not None:
+        torch.set_num_threads(num_threads)
 
 
 class Scale(torch.nn.Module):
     """ Divides the input by a constant, so the scaling is part of the model and not repeated at prediction time. """
     def forward(self, x):
         return x / SCALE
+
+
+class GlobalAvgPool(torch.nn.Module):
+    """ Averages over the time axis: (batch, channels, time) -> (batch, channels).
+    Same result as AdaptiveAvgPool1d(1) + Flatten, but with a deterministic backward pass on GPU. """
+    def forward(self, x):
+        return x.mean(dim=-1)
 
 
 def get_cnn():
@@ -63,8 +91,7 @@ def get_cnn():
         torch.nn.AvgPool1d(4),
         torch.nn.Conv1d(NUM_CHANNELS*2, NUM_CHANNELS*4, kernel_size=13, padding=6),
         torch.nn.ReLU(),
-        torch.nn.AdaptiveAvgPool1d(1),
-        torch.nn.Flatten(),
+        GlobalAvgPool(),
         torch.nn.Linear(NUM_CHANNELS*4, 1),  # output single number (logit) for prediction
     )
     return model
@@ -100,7 +127,8 @@ def train_epoch(model, optimizer, scheduler, criterion, train_loader, desc, devi
 
 
 def train_model(dataset, y, train_idx, tag):
-    """ Trains a fresh CNN on the given windows for a fixed number of epochs (no tuning, no early stopping). """
+    """ Trains a fresh CNN on the given segments for a fixed number of epochs (no tuning, no early stopping). """
+    torch.manual_seed(SEED)  # every training run starts from the same weights and shuffling, whatever ran before
     train_loader = DataLoader(Subset(dataset, train_idx), batch_size=BATCH_SIZE, shuffle=True)
     # weight for the seizure class, to counter class imbalance (like class_weight="balanced")
     n_pos = y[train_idx].sum()
@@ -120,36 +148,39 @@ def train_model(dataset, y, train_idx, tag):
     return model
 
 
-def predict_probs(model, dataset, idx):
-    """ Seizure probabilities for the given windows. """
+def predict_logits(model, dataset, idx):
+    """ Raw model outputs (logits) for the given segments; unlike probabilities they do not saturate at 1.0. """
     model.eval()
-    probs = []
+    logits = []
     with torch.no_grad():
         for data, _ in DataLoader(Subset(dataset, idx), batch_size=BATCH_SIZE):
-            probs.append(torch.sigmoid(model(data.to(device))).cpu().numpy()[:, 0])
-    return np.concatenate(probs)
+            logits.append(model(data.to(device)).cpu().numpy()[:, 0])
+    return np.concatenate(logits)
 
 
 def find_threshold(dataset, y, groups):
-    """ Subject-wise K-fold cross-validation: out-of-fold probabilities -> threshold that maximizes window-level F1. """
-    oof_probs = np.empty(len(y))
+    """ Subject-wise K-fold cross-validation: out-of-fold logits -> logit threshold that maximizes segment-level F1.
+    A segment is predicted as seizure if its logit is >= the threshold. """
+    oof_logits = np.empty(len(y))
     for fold, (train_idx, test_idx) in enumerate(GroupKFold(n_splits=N_FOLDS).split(y, y, groups), start=1):
-        log(f"threshold CV fold {fold}/{N_FOLDS}: {len(train_idx)} train windows, {len(test_idx)} held-out windows")
+        log(f"threshold CV fold {fold}/{N_FOLDS}: {len(train_idx)} train segments, {len(test_idx)} held-out segments")
         model = train_model(dataset, y, train_idx, f"fold {fold}/{N_FOLDS}")
-        oof_probs[test_idx] = predict_probs(model, dataset, test_idx)
+        oof_logits[test_idx] = predict_logits(model, dataset, test_idx)
     # undo the background subsampling done in preprocess.py so precision reflects real prevalence
     weights = np.where(y == 1, 1.0, 1.0 / BACKGROUND_KEEP)
-    precision, recall, thresholds = precision_recall_curve(y, oof_probs, sample_weight=weights)
+    precision, recall, thresholds = precision_recall_curve(y, oof_logits, sample_weight=weights)
     f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-12)
     best = np.argmax(f1[:-1])  # the last precision/recall point has no threshold
-    log(f"Best threshold: {thresholds[best]:.4f}\tPrecision: {precision[best]:.3f}\tSensitivity: {recall[best]:.3f}\tF1 score: {f1[best]:.3f}")
+    prob = 1 / (1 + np.exp(-float(thresholds[best])))
+    log(f"Best logit threshold: {thresholds[best]:.4f} (probability {prob:.6f})\tPrecision: {precision[best]:.3f}\tSensitivity: {recall[best]:.3f}\tF1 score: {f1[best]:.3f}")
     return float(thresholds[best])
 
 
 def main():
     args = parse_args()
     data_dir = args.in_dir
-    torch.manual_seed(0)
+    set_deterministic(args.num_threads)
+    log(f"torch {torch.__version__}, device {device}, cpu threads {torch.get_num_threads()}, seed {SEED}")
 
     pkl_files = sorted(f for f in os.listdir(data_dir) if f.endswith(".pkl"))
     n = len(pkl_files)
@@ -165,7 +196,7 @@ def main():
         if (i + 1) % 5000 == 0:
             log(f"loaded {i + 1}/{n} files")
 
-    log(f"data shape: {tx.shape}, labels shape: {y.shape}, seizure windows: {y.sum()}")
+    log(f"data shape: {tx.shape}, labels shape: {y.shape}, seizure segments: {y.sum()}")
     dataset = TensorDataset(torch.from_numpy(tx), torch.from_numpy(y.astype(np.float32)).unsqueeze(1))
 
     # choose the decision threshold with subject-wise K-fold cross-validation
@@ -173,17 +204,17 @@ def main():
     threshold = find_threshold(dataset, y, groups)
 
     # final model on all data
-    log("training final model on all windows")
+    log("training final model on all segments")
     model = train_model(dataset, y, np.arange(n), "final")
 
     # output model so it can be loaded later to do prediction/evaluation
     os.makedirs(args.out_dir, exist_ok=True)
     model_path = os.path.join(args.out_dir, "cnn_chbmit.pth")
     torch.save(
-        {"state_dict": model.state_dict(), "channels": CHANNELS, "fs": FREQ, "window_s": SEGMENT_DUR, "threshold": threshold},
+        {"state_dict": model.state_dict(), "channels": CHANNELS, "fs": FREQ, "segment_s": SEGMENT_DUR, "logit_threshold": threshold},
         model_path,
     )
-    log(f"Saved model with threshold {threshold:.4f} to {model_path}")
+    log(f"Saved model with logit threshold {threshold:.4f} to {model_path}")
 
     # Evaluation approach follows the SzCORE framework:
     # Train on one dataset (CHB-MIT), test on all other datasets in the benchmark.
