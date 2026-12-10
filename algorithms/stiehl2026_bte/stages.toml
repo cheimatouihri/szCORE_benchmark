@@ -1,0 +1,41 @@
+# What `python run.py stiehl2026_bte <stage>` runs. Every command runs from this folder, in this algorithm's
+# environment (.venv, made by `setup`). {name} is filled from --name on the command line, or from [defaults].
+
+[defaults]
+python = "python3.13"                       # interpreter for setup
+tusz = "../../data/tusz_v2.0.3"             # the ORIGINAL TUSZ v2.0.3 (edf/train|dev|eval with .csv_bi), not data/tusz
+model = "merged"                            # merged, lstm, gru or ft
+montage = "avg"                             # avg or bip (lstm and gru only)
+seed = "0"
+dataset = "siena"                           # a SzCORE dataset in data/, e.g. siena or bids/seizeit
+checkpoint = "runs/merged_multi_s0"             # a trained model
+args = ""                                   # extra train.py options, e.g. "--epochs 300 --patience 100"
+
+[stages.setup]
+about = "create .venv with paper 1's packages (Python 3.13)"
+run = "{python} -m venv .venv && .venv/bin/pip install -r requirements.txt"
+
+[stages.preprocess]
+about = "cut TUSZ v2.0.3 into 2 s windows of the four behind-the-ear channels, into preprocessed/"
+run = "python preprocess.py {tusz} preprocessed"
+
+[stages.train]
+about = "train and evaluate one model (--model, --montage, --seed) on preprocessed/: runs/<model>_<input>_s<seed>/"
+run = "python train.py --data preprocessed --out runs --model {model} --montage {montage} --seed {seed} {args}"
+
+[stages.reproduce]
+about = "the paper's experiment: preprocessing, the six configurations, two extra CNN-Merged seeds, the tables"
+run = "bash run_all.sh {tusz} {args}"
+
+[stages.report]
+about = "rebuild the paper's Tables I-IV from runs/ into runs/report.md"
+run = "python report.py runs"
+
+[stages.szcore-predict]
+about = "detect seizures in every recording of data/<dataset> with one trained model (--checkpoint); writes one TSV per recording to results/szcore/<run name>/<dataset>/"
+run = "python szcore_predict.py ../../data/{dataset} results/szcore/$(basename {checkpoint})/{dataset} {checkpoint}"
+
+[stages.szcore-score]
+about = "compare those TSVs with the labels of data/<dataset>, using SzCORE's scorer; writes results/szcore/<run name>/<dataset>.json"
+env = "scoring"
+run = "python -m szcore_evaluation ../../data/{dataset} results/szcore/$(basename {checkpoint})/{dataset} results/szcore/$(basename {checkpoint})/{dataset}.json"
