@@ -1,7 +1,0 @@
-numpy
-pandas
-scikit-learn
-joblib
-pyedflib
-mne
-epilepsy2bids
