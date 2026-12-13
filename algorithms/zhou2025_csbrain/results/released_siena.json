@@ -1,0 +1,117 @@
+{
+  "checkpoint": "epoch6_acc_0.81153_pr_0.47418_roc_0.91149.pth",
+  "all_test_patients": {
+    "n_windows": 14252,
+    "n_seizure": 187,
+    "balanced_accuracy": 0.8544139033631097,
+    "auc_pr": 0.6365576235713817,
+    "auroc": 0.9549323138750379,
+    "confusion_matrix": [
+      [
+        13956,
+        109
+      ],
+      [
+        53,
+        134
+      ]
+    ]
+  },
+  "paper_test_PN16_PN17": {
+    "n_windows": 3679,
+    "n_seizure": 85,
+    "balanced_accuracy": 0.811525745523585,
+    "auc_pr": 0.47379668395653757,
+    "auroc": 0.911486464368719,
+    "confusion_matrix": [
+      [
+        3550,
+        44
+      ],
+      [
+        31,
+        54
+      ]
+    ]
+  },
+  "per_patient": {
+    "PN13": {
+      "n_windows": 3173,
+      "n_seizure": 60,
+      "balanced_accuracy": 0.9527117464396616,
+      "auc_pr": 0.8968145856688042,
+      "auroc": 0.9969161580469,
+      "confusion_matrix": [
+        [
+          3078,
+          35
+        ],
+        [
+          5,
+          55
+        ]
+      ]
+    },
+    "PN14": {
+      "n_windows": 7400,
+      "n_seizure": 42,
+      "balanced_accuracy": 0.7955804501740897,
+      "auc_pr": 0.5510646480356576,
+      "auroc": 0.9611857518217942,
+      "confusion_matrix": [
+        [
+          7328,
+          30
+        ],
+        [
+          17,
+          25
+        ]
+      ]
+    },
+    "PN16": {
+      "n_windows": 1803,
+      "n_seizure": 51,
+      "balanced_accuracy": 0.7780351866774107,
+      "auc_pr": 0.4605881617992179,
+      "auroc": 0.8718999015131167,
+      "confusion_matrix": [
+        [
+          1730,
+          22
+        ],
+        [
+          22,
+          29
+        ]
+      ]
+    },
+    "PN17": {
+      "n_windows": 1876,
+      "n_seizure": 34,
+      "balanced_accuracy": 0.8616752890081114,
+      "auc_pr": 0.47517471081910784,
+      "auroc": 0.973717825892572,
+      "confusion_matrix": [
+        [
+          1820,
+          22
+        ],
+        [
+          9,
+          25
+        ]
+      ]
+    }
+  },
+  "checkpoint_filename_scores": {
+    "balanced_accuracy": 0.81153,
+    "auc_pr": 0.47418,
+    "auroc": 0.91149
+  },
+  "paper_table11_mean_5_seeds": {
+    "balanced_accuracy": 0.7662,
+    "auc_pr": 0.4871,
+    "auroc": 0.9076
+  }
+}

@@ -70,10 +70,10 @@ def main():
     ax.set_ylabel(f"F1 ({MODE}, window-level)")
     ax.set_ylim(0, 1)
     ax.set_title("MR-EEGWaveNet-2 on Siena, LOSO: per-patient F1 (error bars = std over runs)")
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=len(bars))
     ax.spines[["top", "right"]].set_visible(False)
     plt.tight_layout()
-    plt.savefig(RESULTS / "comparison_f1.png", dpi=150)
+    plt.savefig(RESULTS / "comparison_f1.png", dpi=150, bbox_inches="tight")
     print(f"\nSaved {RESULTS / 'comparison.csv'} and {RESULTS / 'comparison_f1.png'}")
 
 

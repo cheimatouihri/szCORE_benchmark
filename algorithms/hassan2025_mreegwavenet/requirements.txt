@@ -1,11 +1,13 @@
-# MR-EEGWaveNet reproduction. Authors' versions (upstream README): Python 3.9.13, PyTorch 2.7.1,
-# NumPy 1.24.4, scikit-learn 1.0.2, MNE 1.8.0, pandas 1.4.4.
-torch
-numpy
-scipy
+# Authors' versions (upstream README): Python 3.9.13, PyTorch 2.7.1, NumPy 1.24.4, scikit-learn 1.0.2, MNE 1.8.0, pandas 1.4.4.
+# We match those that affect the signal and the model; Python is 3.11 (PyTorch image), where
+# scikit-learn 1.0.2 and pandas 1.4.4 do not install. They only compute metrics and write tables.
+torch==2.7.1
+numpy==1.24.4
+mne==1.8.0
+scipy==1.11.4
 scikit-learn
-mne
 pandas
 matplotlib
 pyyaml
 tqdm
+epilepsy2bids==0.0.7

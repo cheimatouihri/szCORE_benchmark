@@ -1,0 +1,18 @@
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.5.1
+einops
+h5py
+lmdb
+matplotlib
+mne
+numpy
+pandas
+ptflops
+pyEDFlib
+scikit_learn
+scipy
+torchinfo
+tqdm
+umap_learn
+natsort      # used by preprocessing/Siena/json_generate.py, missing from the authors' list
+gdown        # for downloading the weights

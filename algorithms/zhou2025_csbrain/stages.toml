@@ -1,0 +1,14 @@
+[defaults]                                   # merge into the existing [defaults]
+dataset = "siena"                            # a folder in data/ (one SzCORE BIDS dataset)
+checkpoint = "results/chbmit/seed0/epoch3_acc_0.72890_pr_0.60938_roc_0.92227.pth"   # CSBrain fine-tuned on CHB-MIT
+tag = "seed0"                                # name of the results folder for this checkpoint
+reference = "../../data/{dataset}"           # labels to score against
+
+[stages.szcore-predict]
+about = "run --checkpoint (CSBrain fine-tuned on CHB-MIT) on every recording of data/{dataset}: one SzCORE TSV each in results/szcore/{tag}/{dataset}/. Not scored on chbmit (training data)"
+run = "python szcore/szcore_predict.py ../../data/{dataset} results/szcore/{tag}/{dataset} {checkpoint}"
+
+[stages.szcore-score]
+about = "score the TSVs for data/{dataset} with SzCORE's own scorer: results/szcore/{tag}/{dataset}.json"
+env = "scoring"
+run = "python -m szcore_evaluation {reference} results/szcore/{tag}/{dataset} results/szcore/{tag}/{dataset}.json"

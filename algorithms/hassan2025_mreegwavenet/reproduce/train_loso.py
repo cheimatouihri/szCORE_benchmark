@@ -15,7 +15,7 @@ def set_seed(seed):
 
 def train_fold(cfg, variant, test_pt, out):
     """Train on all patients except test_pt; returns the trained model (on CPU, eval mode)."""
-    trainer = importlib.import_module("trainer" if variant["trainer"] == "upstream" else "trainer_fixed")
+    trainer = importlib.import_module("trainer" if variant["trainer"] == "upstream" else "trainer_reproduce")
     scale = float(variant["input_scale"])
 
     train_pts = [pt for pt in PATIENTS if pt != test_pt]
@@ -41,7 +41,7 @@ def main():
     name = sys.argv[1]
     variant = cfg["variants"][name]
 
-    for run in cfg["runs"]:
+    for run in variant.get("runs", cfg["runs"]):
         for pt in cfg["patients"]:
             out = RESULTS / name / f"{pt}_run{run}"
             if (out / "results.json").exists():

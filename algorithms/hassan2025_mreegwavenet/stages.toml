@@ -1,27 +1,14 @@
-# Stages of the MR-EEGWaveNet reproduction, in the order they are run:
-#     python run.py hassan2025_mreegwavenet <stage>
-# Data paths, patients, runs and training settings are in config.yaml.
+[defaults]                                   # merge into the existing [defaults]
+dataset = "siena"                            # a folder in data/bids/ (one SzCORE BIDS dataset)
+checkpoint = "results/reproduced/PNXX_run0/model.pt"   # PNXX: each Siena subject uses the fold model that held it out
+tag = "reproduced_run0"                      # name of the results folder for this checkpoint
+reference = "../../data/bids/{dataset}"           # labels to score against
 
-[stages.setup]
-about = "create .venv and install requirements.txt"
-run = "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+[stages.szcore-predict]
+about = "run --checkpoint on every recording of data/bids/{dataset}: one SzCORE TSV each in results/szcore/{tag}/{dataset}/. Siena: leave-one-subject-out (PNXX); other datasets: one checkpoint; chbmit is skipped (bipolar montage)"
+run = "python szcore/szcore_predict.py ../../data/bids/{dataset} results/szcore/{tag}/{dataset} '{checkpoint}'"
 
-[stages.evaluate-released]
-about = "1. run the authors' released LOSO models on Siena (results/released)"
-run = "python reproduce/evaluate_released.py"
-
-[stages.build-windows]
-about = "2. cut the training windows of all 14 patients once (cache_dir)"
-run = "python reproduce/build_windows.py"
-
-[stages.train-original]
-about = "3. retrain with the authors' code as published (results/original)"
-run = "python reproduce/train_loso.py original"
-
-[stages.train-reproduced]
-about = "4. retrain with our documented corrections (results/reproduced)"
-run = "python reproduce/train_loso.py reproduced"
-
-[stages.compare]
-about = "5. table and plot: paper vs released vs retrained (results/comparison.*)"
-run = "python reproduce/compare.py"
+[stages.szcore-score]
+about = "score the TSVs for data/bids/{dataset} with SzCORE's own scorer: results/szcore/{tag}/{dataset}.json"
+env = "scoring"
+run = "python -m szcore_evaluation {reference} results/szcore/{tag}/{dataset} results/szcore/{tag}/{dataset}.json"
