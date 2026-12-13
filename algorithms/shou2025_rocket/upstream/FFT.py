@@ -54,10 +54,10 @@ def generate_psd_feature(X_train, epoch_duration, samplerate):
 
 def main():
 
-    with open(sys.argv[1] if len(sys.argv) > 1 else './config.yaml', 'r') as f:  # config_fft.yaml was not published
+    with open(sys.argv[1] if len(sys.argv) > 1 else './config.yaml', 'r') as f:  # config_fft.yaml was not published; added: python FFT.py [config] [run name] [fold]
         config = yaml.safe_load(f)
         config['model_name'] = 'fft'
-        config['timestamp'] = datetime.now().strftime("%m%d_%H%M%S") # add unique timestamp to the config
+        config['timestamp'] = sys.argv[2] if len(sys.argv) > 2 else datetime.now().strftime("%m%d_%H%M%S") # add unique timestamp to the config; added: or a given run name
         config['dataset'] = config['bids_root'].split('/')[-1]
 
     os.makedirs(config['preprocessed_dir'], exist_ok=True)
@@ -80,6 +80,8 @@ def main():
     split_counter = 0
     for train_index, test_index in kf.split(all_subjects, all_labels):
         split_counter += 1
+        if len(sys.argv) > 3 and split_counter != int(sys.argv[3]):  # added: train only the given fold
+            continue
         train_subjects = all_subjects[train_index]
         test_subjects = all_subjects[test_index]
         print(f"Train subjects ids for split {split_counter}: {train_subjects}, train labels: {all_labels[train_index]}")

@@ -1,0 +1,6 @@
+# Paper 1's packages, pinned to the versions it was tested with (Python 3.13)
+mne==1.13.2
+numpy==2.5.5
+scikit-learn==1.9.1
+scipy==1.18.1
+torch==2.15.0

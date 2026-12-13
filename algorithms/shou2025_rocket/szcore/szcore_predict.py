@@ -29,8 +29,9 @@ def predict_windows(edf, model):
     raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)
     duration, start = raw.n_times / raw.info['sfreq'], raw.info['meas_date']
     names = {c.upper().replace('-AVG', ''): c for c in raw.ch_names}
+    names |= {old: names[new] for old, new in [('T3', 'T7'), ('T4', 'T8'), ('T5', 'P7'), ('T6', 'P8')] if new in names and old not in names}  # newer 10-20 names
     raw.pick([names[c] for c in CHANNELS]).reorder_channels([names[c] for c in CHANNELS])  # extra channels are ignored
-    raw.resample(raw.info['sfreq'] / 2, method='polyphase', verbose=False)
+    raw.resample(128, method='polyphase', verbose=False)  # the training rate (half of SzCORE's 256 Hz)
     if raw._last_time < EPOCH:
         return np.zeros(0), np.zeros(0, int), duration, start
     e = mne.make_fixed_length_epochs(raw, duration=EPOCH, overlap=0, verbose=False)
@@ -52,12 +53,15 @@ def write_tsv(path, starts, y, duration, start):
     for a in annotations.events:
         a['dateTime'] = start or 'n/a'  # recording start, as in the dataset's own events.tsv
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
-    annotations.saveTsv(path)
+    annotations.saveTsv(path + '.tmp')
+    os.replace(path + '.tmp', path)  # whole files only, so a stopped run never leaves a half-written TSV
 
 
 if __name__ == '__main__':
     root, out, model = sys.argv[1], sys.argv[2], load_model(sys.argv[3])
     for edf in sorted(glob.glob(f'{root}/sub-*/ses-*/eeg/*_eeg.edf')):
         tsv = os.path.join(out, os.path.relpath(edf, root).replace('_eeg.edf', '_events.tsv'))  # the layout szcore_evaluation expects
+        if os.path.exists(tsv):  # done by an earlier, stopped run
+            continue
         write_tsv(tsv, *predict_windows(edf, model))
         print(tsv)

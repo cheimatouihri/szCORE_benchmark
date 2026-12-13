@@ -1,6 +1,4 @@
-# Copy of finetune_main.py for BIT-EXACT DETERMINISTIC fine-tuning on CHB-MIT.
-# Two runs with the same seed, on the same GPU model / driver / CUDA / PyTorch versions, produce bit-identical weights,
-# metrics and predictions.
+# Copy of finetune_main.py for DETERMINISTIC fine-tuning on CHB-MIT.
 #
 # Changes vs. finetune_main.py:
 #   - Only the CHB-MIT path is kept (the deterministic backbone only exists for it, and importing the other

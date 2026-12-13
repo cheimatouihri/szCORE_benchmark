@@ -7,7 +7,7 @@ preprocessed_dir: './preprocessed'
 
 # data settings
 threshold: 0.5 # probability threshold for seizure detection
-data_size: 0.1 # data size for the datase
+data_size: 1.0 # all the balanced windows (published config: 0.1, which scores far below the paper on Siena)
 split_ratio: 0.8 # train size for train/test split
 epoch_duration: 8 # epoch duration in seconds (paper: 8 s; was 10 in the published config)
 sample_rate: 128 # sample rate for the data in Hz
@@ -32,15 +32,15 @@ save_model: True # if True, will save the model to the model_dir
 num_kernels: 10000
 num_models: 8 # paper: N = 8 (was 10 in the published config)
 
-# EEGNet (paper, Appendix A; batch_size and scale from the arl-eegmodels example, not stated in the paper)
-eegnet: {epochs: 100, batch_size: 16, scale: 1000, dropoutRate: 0.01, kernLength: 64, F1: 8, D: 2, F2: 16, dropoutType: 'Dropout'}
+# EEGNet (paper, Appendix A; batch_size from the arl-eegmodels example, not stated in the paper; input z-scored per window)
+eegnet: {epochs: 100, batch_size: 16, dropoutRate: 0.01, kernLength: 64, F1: 8, D: 2, F2: 16, dropoutType: 'Dropout'}
 
 # mne / data loader settings
 mne_preload: False
 mne_verbose: False
 max_workers: 4
 load_preprocessed_data: True # if True, will load the preprocessed data from the preprocessed_dir
-save_preprocessed_data: True # if True, will save the preprocessed data to the preprocessed_dir
+save_preprocessed_data: False # cross-validation never reads it back, and with data_size 1.0 it takes tens of GB (published config: True)
 
 # timescoring settings
 generate_timescoring_plots: True

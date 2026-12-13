@@ -13,22 +13,19 @@ checkpoint = "models/<model>_<time>_split_<k>.pkl"   # one of the fold models re
 reference = "../../data/{dataset}"          # labels to score against (a folder with only some subjects scores those)
 
 [stages.setup]
-about = "create .venv with paper 2's packages (Python 3.10)"
+about = "create .venv with the paper's packages"
 run = "{python} -m venv .venv && .venv/bin/pip install -r requirements.txt"
 
 [stages.reproduce]
-about = "the paper's experiment: 5 models x 5 folds on TUSZ, scored on TUSZ and Siena, then the tables (needs data/tusz, data/siena)"
+about = "reproduce the paper and tables (needs data/tusz, data/siena)"
 run = "bash reproduce/run_all.sh {siena} {config}"
 
 [stages.szcore-predict]
-about = "run --checkpoint on every recording of data/{dataset}: one SzCORE TSV each in results/szcore/<checkpoint>/{dataset}/"
+about = "detect seizures in every recording of data/<dataset> with one trained model (--checkpoint); writes one TSV of detected seizures per recording to results/szcore/<model name>/<dataset>/"
 run = "python szcore/szcore_predict.py ../../data/{dataset} results/szcore/$(basename {checkpoint} .pkl)/{dataset} {checkpoint}"
 
 [stages.szcore-score]
-about = "score --checkpoint's TSVs for data/{dataset} with SzCORE's own scorer: results/szcore/<checkpoint>/{dataset}.json"
+about = "compare the TSVs from szcore-predict with the seizure labels of data/<dataset>, using SzCORE's scorer; writes the scores to results/szcore/<model name>/<dataset>.json"
 env = "scoring"
 run = "python -m szcore_evaluation {reference} results/szcore/$(basename {checkpoint} .pkl)/{dataset} results/szcore/$(basename {checkpoint} .pkl)/{dataset}.json"
 
-[stages.chbmit]
-about = "our extra experiment: train on TUSZ converted to CHB-MIT's bipolar channels, score on CHB-MIT (results/experiments/)"
-run = "bash experiments/run_chbmit.sh {tusz} {chbmit} {config}"

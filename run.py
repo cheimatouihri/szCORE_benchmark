@@ -6,7 +6,8 @@
 import os, sys, subprocess, tomllib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-FOLDERS = {n: os.path.join(ROOT, 'algorithms', n) for n in sorted(os.listdir(os.path.join(ROOT, 'algorithms')))}
+FOLDERS = {n: os.path.join(ROOT, 'algorithms', n) for n in sorted(os.listdir(os.path.join(ROOT, 'algorithms')))
+           if os.path.exists(os.path.join(ROOT, 'algorithms', n, 'stages.toml'))}  # only folders with stages
 FOLDERS['shared'] = os.path.join(ROOT, 'shared')
 VENVS = {'algorithm': '.venv', 'scoring': os.path.join(ROOT, 'shared', '.venv-scoring')}
 

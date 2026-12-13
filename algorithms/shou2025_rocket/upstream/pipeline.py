@@ -161,11 +161,11 @@ sys.stdout = StdoutCapture(output_capture)
 
 if __name__ == "__main__":
     
-    with open(sys.argv[1] if len(sys.argv) > 1 else './config.yaml', 'r') as f:  # added: python pipeline.py [config] [model_type]
+    with open(sys.argv[1] if len(sys.argv) > 1 else './config.yaml', 'r') as f:  # added: python pipeline.py [config] [model_type] [run name] [fold]
         config = yaml.safe_load(f)
         if len(sys.argv) > 2:
             config['model_type'] = config['model_name'] = sys.argv[2]
-        config['timestamp'] = datetime.now().strftime("%m%d_%H%M%S") # add unique timestamp to the config
+        config['timestamp'] = sys.argv[3] if len(sys.argv) > 3 else datetime.now().strftime("%m%d_%H%M%S") # add unique timestamp to the config; added: or a given run name (MMDD_HHMMSS), shared by jobs that each train one fold
         config['dataset'] = config['bids_root'].split('/')[-1]
 
     os.makedirs(config['preprocessed_dir'], exist_ok=True)
@@ -189,6 +189,8 @@ if __name__ == "__main__":
     split_counter = 0
     for train_index, test_index in kf.split(all_subjects, all_labels):
         split_counter += 1
+        if len(sys.argv) > 4 and split_counter != int(sys.argv[4]):  # added: train only the given fold
+            continue
         train_subjects = all_subjects[train_index]
         test_subjects = all_subjects[test_index]
         print(f"Train subjects ids for split {split_counter}: {train_subjects}, train labels: {all_labels[train_index]}")

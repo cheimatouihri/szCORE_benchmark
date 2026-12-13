@@ -33,6 +33,7 @@ every change we made to it is detailed in [What we changed](#what-we-changed).
 | Enforce maximum versions for some dependencies | `requirements.txt` | Version compatibility errors |
 | Initial data loader | `process1_replacement_bids.py` | Support starting from BIDS-compatible dataset format |
 | Use argparse to specify input/output directories | `process2_modified.py` | Support dynamic arguments for input/output |
+| Implement checkpoints | `finetune_main_deterministic.py` | Allow code to be automatically resumed on RCP |
 
 ## How to run
 
