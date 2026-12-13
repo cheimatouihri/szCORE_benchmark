@@ -1,13 +1,14 @@
 import numpy as np
 import os
 import pickle
+import random
 import torch
 import json
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
 import math
-import utils
+import utils_modified as utils
 from data.dataloader_detection_modified import load_dataset_detection
 # from data.dataloader_chb import load_dataset_chb
 # from data.dataloader_prediction import load_dataset_prediction
@@ -103,7 +104,7 @@ def main(args):
                 seed=123,
                 preproc_dir=args.preproc_dir)
 
-        
+
         elif args.task == 'prediction':
             dataloaders, datasets, scaler = load_dataset_prediction(
                 input_dir=args.input_dir,
@@ -228,6 +229,61 @@ def main(args):
     log.info('TEST set prediction results: {}'.format(test_results_str))
 
 
+def _shuffle_generator(train_loader):
+    # the seeded generator that drives the train shuffle (on the DataLoader or on its sampler), if any
+    g = getattr(train_loader, 'generator', None)
+    if g is None:
+        g = getattr(getattr(train_loader, 'sampler', None), 'generator', None)
+    return g
+
+
+def _save_checkpoint(save_dir, train_loader, model, optimizer, scheduler, saver, nll_meter, state):
+    """Resumable end-of-epoch checkpoint (hardcoded path), written atomically."""
+    gen = _shuffle_generator(train_loader)
+    ckpt = {
+        'state': state,
+        'model': model.state_dict(),
+        'optimizer': optimizer.state_dict(),
+        'scheduler': scheduler.state_dict(),
+        'saver': {'best_val': saver.best_val},  # best-so-far dev metric (keeps best.pth.tar from being overwritten)
+        'nll_meter': dict(nll_meter.__dict__),
+        'rng': {
+            'torch': torch.get_rng_state(),
+            'cuda': torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+            'numpy': np.random.get_state(),
+            'python': random.getstate(),
+            'shuffle_generator': gen.get_state() if gen is not None else None,
+        },
+    }
+    path = os.path.join(save_dir, 'last_checkpoint.pt')
+    torch.save(ckpt, path + '.tmp')
+    os.replace(path + '.tmp', path)  # atomic: a kill mid-write never corrupts the previous checkpoint
+
+
+def _load_checkpoint(save_dir, train_loader, model, optimizer, scheduler, saver, nll_meter):
+    """Resume from the checkpoint if it exists. Returns the saved loop state, or None if there is no checkpoint."""
+    path = os.path.join(save_dir, 'last_checkpoint.pt')
+    if not os.path.exists(path):
+        return None
+    ckpt = torch.load(path, map_location='cpu', weights_only=False)
+    model.load_state_dict(ckpt['model'])
+    optimizer.load_state_dict(ckpt['optimizer'])
+    scheduler.load_state_dict(ckpt['scheduler'])
+    saver.best_val = ckpt['saver']['best_val']
+    nll_meter.__dict__.update(ckpt['nll_meter'])
+    rng = ckpt['rng']
+    torch.set_rng_state(rng['torch'])
+    if rng['cuda'] is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(rng['cuda'])
+    np.random.set_state(rng['numpy'])
+    random.setstate(rng['python'])
+    gen = _shuffle_generator(train_loader)
+    if gen is not None and rng['shuffle_generator'] is not None:
+        gen.set_state(rng['shuffle_generator'])
+    print("Resumed from {} at epoch {}".format(path, ckpt['state']['epoch'] + 1))
+    return ckpt['state']
+
+
 def train(model, dataloaders, args, device, save_dir, log, tbx):
     """
     Perform training and evaluate on val set
@@ -269,6 +325,11 @@ def train(model, dataloaders, args, device, save_dir, log, tbx):
     early_stop = False
     memory_usage_list = []
     time_list = []
+    resume = _load_checkpoint(save_dir, train_loader, model, optimizer, scheduler, saver, nll_meter)
+    if resume is not None:
+        epoch, step = resume['epoch'], resume['step']
+        prev_val_loss, patience_count, early_stop = resume['prev_val_loss'], resume['patience_count'], resume['early_stop']
+        memory_usage_list, time_list = resume['memory_usage_list'], resume['time_list']
     while (epoch != args.num_epochs) and (not early_stop):
         epoch += 1
         log.info('Starting epoch {}...'.format(epoch))
@@ -296,16 +357,16 @@ def train(model, dataloaders, args, device, save_dir, log, tbx):
                 if args.model_name == "evobrain" or args.model_name == "evolvegcn" or args.model_name == "gru_gcn":
                     logits, _ = model(x, seq_lengths, adj)
                 elif args.model_name == "dcrnn":
-                    logits, _ = model(x, seq_lengths, supports)     
+                    logits, _ = model(x, seq_lengths, supports)
                 elif args.model_name == "BIOT":
-                    logits, _ = model(x)  
+                    logits, _ = model(x)
                 elif args.model_name == "lstm" or args.model_name == "cnnlstm" or args.model_name == "graphs4mer":
                     logits, _ = model(x, seq_lengths)
                 else:
                     print("model_name: ", args.model_name)
                     raise NotImplementedError
                 if logits.shape[-1] == 1:
-                    logits = logits.view(-1)          
+                    logits = logits.view(-1)
                 loss = loss_fn(logits, y)
                 loss_val = loss.item()
 
@@ -378,8 +439,12 @@ def train(model, dataloaders, args, device, save_dir, log, tbx):
 
         # Step lr scheduler
         scheduler.step()
+        _save_checkpoint(save_dir, train_loader, model, optimizer, scheduler, saver, nll_meter,
+                         {'epoch': epoch, 'step': step, 'prev_val_loss': prev_val_loss,
+                          'patience_count': patience_count, 'early_stop': early_stop,
+                          'memory_usage_list': memory_usage_list, 'time_list': time_list})
 
-    max_memory_usage = np.max(memory_usage_list) / (1024 ** 2)  
+    max_memory_usage = np.max(memory_usage_list) / (1024 ** 2)
     avg_time_per_batch = np.mean(time_list)
 
     log.info(f"Average Training Time per Batch: {avg_time_per_batch:.4f} seconds")
@@ -450,9 +515,9 @@ def evaluate(
                 y_prob = F.softmax(logits, dim=1).cpu().numpy()
                 y_pred = np.argmax(y_prob, axis=1).reshape(-1)  # (batch_size,)
                 y_true = y.cpu().numpy().astype(int)
-            
+
             time_list.append(time.time() - start_time)
-            
+
 
             # Update loss
             loss = loss_fn(logits, y)
@@ -480,30 +545,30 @@ def evaluate(
     # 評価結果をファイルに保存
     if is_test:
         results_file = os.path.join(save_dir, f'{eval_set}_results.npz')
-        np.savez(results_file, 
-                 y_true=y_true_all, 
-                 y_pred=y_pred_all, 
-                 y_prob=y_prob_all, 
+        np.savez(results_file,
+                 y_true=y_true_all,
+                 y_pred=y_pred_all,
+                 y_prob=y_prob_all,
                  file_names=file_name_all)
         print(f"Evaluation results saved to {results_file}")
 
     if eval_set=='test':
             output_file = os.path.join(save_dir, "hidden.csv")
             os.makedirs(os.path.dirname(output_file), exist_ok=True)
-            
+
             # Convert tensor to DataFrame
             df = pd.DataFrame(hidden_all)
-            
+
             df.to_csv(output_file, mode='w', header=False, index=False)
 
             output_file = os.path.join(save_dir, "true_labels.csv")
             os.makedirs(os.path.dirname(output_file), exist_ok=True)
-            
+
             # Convert tensor to DataFrame
             df = pd.DataFrame(np.expand_dims(y_true_all, axis=0))
-            
+
             df.to_csv(output_file, mode='w', header=False, index=False)
-    
+
     avg_time_per_batch = np.mean(time_list)
     log.info(f"Average Test Time per Batch: {avg_time_per_batch:.4f} seconds")
 

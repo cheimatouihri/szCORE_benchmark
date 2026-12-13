@@ -3,6 +3,8 @@
 *EvoBrain: Dynamic multi-channel EEG graph modeling for time-evolving brain networks.* Advances in Neural Information
 Processing Systems (NeurIPS 2025). arXiv: [2509.15857](https://arxiv.org/abs/2509.15857)
 
+EvoBrain is a novel seizure detection algorithm based on Mamba with a graph convolutional network (GCN). Kotoge et al. elaborate a theoretical foundation for the expressivity benefit of choosing a time-then-graph graph neural network (GNN) architecture to map the temporal-spatial dependencies of EEG signals. It is important to note that our results from retraining EvoBrain are not directly comparable to the authors' due to a version difference in the training dataset: Kotoge et al. trained on TUH version 1.5.2, which is no longer available, so we trained on the latest version of TUH, 2.0.6.
+
 The authors published their code ([Kotoge/EvoBrain](https://github.com/Kotoge/EvoBrain), MIT). This is a **reproduction of their
 code**; every change we made to it is detailed in [What we changed](#what-we-changed).
 
@@ -19,26 +21,26 @@ code**; every change we made to it is detailed in [What we changed](#what-we-cha
 
 | Step | What happens | Where |
 |---|---|---|
-| Data | Separate training on TUH (aka TUSZ) and CHB-MIT datasets | [not in repo] |
-| Windows | 12-second and 60-second windows, resampled to 200 Hz | `data/resample_signals_modified.py` |
+| Data | Training on TUH (aka TUSZ) dataset version 2.0.6. See note below.* | [not in repo] |
+| Preprocessing | Segments data into 12-second and 60-second windows, resampled to 200 Hz, and labels based on annotations. For each window, computes short-term Fourier transform (STFT) log-amplitude and per-channel train-only mean/std for z-normalization. | `data/resample_signals.py`, `data/create_annotated_file_markers.py`, `data/preprocess_detection_modified.py` |
 | Model | Time-then-graph architecture: a two-stream Mamba encodes each channel's temporal dynamics first, then a graph convolutional network (GCN) with Laplacian positional encoding models the spatial structure at each step | `main_modified.py` |
-| Validation | TUH dataset: follow official split in original dataset; CHB-MIT dataset: (unspecified) random 15% of subjects used for testing | `data/create_annotated_file_markers.py` |
+| Validation | TUH dataset: follow official split in original dataset | `data/create_annotated_file_markers.py` |
 | Performance Metrics | AUROC, F1 | `main_modified.py` |
+
+*NOTE: The EvoBrain authors used version 1.5.2 of the TUSZ dataset, which is no longer available. The version our host lab has and provided to us is the [current version](https://isip.piconepress.com/projects/nedc/html/tuh_eeg/), 2.0.6. Therefore, we trained the model on version 2.0.6. Since errors are fixed in subsequent versions of the dataset, it is preferable to train  models on the latest version.
 
 ## What we changed
 
 | Change | Where | Why |
 |---|---|---|
-| Relax pinned versions for some dependencies | `requirements.txt` | Version compatibility errors |
-| Channels used in CHB-MIT dataset | `data/constants_modified.py` | Not included in upstream repo |
-| Getting channels and seizure start/end times | `data/data_utils_modified.py` | Support starting from BIDS-compatible dataset format |
-| Run different versions of `getOrderedChannels()` | `data/resample_signals_modified.py` | Support switching between TUH and CHB datasets |
-| Script to generate "file markers" | `data/create_annotated_file_markers.py` | Split into train/test sets and generate the annotated "file markers" with binary 0/1 (no seizure/seizure) labels that are hardcoded in the repo for the TUH dataset |
-| Filename parsing | `data/dataloader_detection_modified.py` | Support starting from BIDS-compatible dataset format |
-| Filename parsing and z-normalization | `data/preprocess_detection_modified.py` | Support starting from BIDS-compatible dataset format, perform z-normalization on both TUH and CHB datasets |
-| Remove missing imports | `main_modified.py` | dataloader_chb and some baseline comparison models not included in upstream repo |
-| Modify number of Laplacian positional-encoding eigenvectors | `main_modified.py` | Allow code to work on graphs with fewer than 19 nodes (channels) |
+| Relax pinned versions for some dependencies | `requirements.txt` (in `algorithms/kotoge2025_evobrain/`) | Version compatibility errors |
+| File types for function `getSeizureTimes()` | `data/data_utils_modified.py` | Support training dataset TUH v2.0.6 instead of v1.5.2 |
+| Script to generate annotated file markers | `data/create_annotated_file_markers.py` | Split into train/test sets and generate the annotated file markers with binary 0/1 (no seizure/seizure) labels that are hardcoded in the repo for the training dataset the authors' used. Necessary because we used a different version of the training dataset. |
+| Filename parsing | `data/preprocess_detection_modified.py`, `data/dataloader_detection_modified.py` | Use our recreated annotated file markers instead of the ones hardcoded in the repo, because we used a different version of the training dataset |
+| Filename parsing and z-normalization | `data/preprocess_detection_modified.py` | z-normalize changed training data in accordance with Section 4.2 of the paper |
+| Comment out missing imports | `main_modified.py` | dataloader_chb and some baseline comparison models not included in upstream repo, leading to ImportError |
 | Implement checkpoints | `main_modified.py` and `utils_modified.py` | Allow code to be automatically resumed on RCP |
+| Use learning rate 1e-4 instead of default | Argument to `main_modified.py` | Match value reported in paper |
 
 ## How to run
 
@@ -47,6 +49,8 @@ From the repository root (`python run.py kotoge2025_evobrain` lists every stage 
 ```bash
 python run.py kotoge2025_evobrain setup       # .venv with EvoBrain's packages
 python run.py kotoge2025_evobrain reproduce   # the paper's experiment (needs the data listed above)
+python run.py wang2025_eegmamba szcore-predict --dataset siena --checkpoint result_model/<name>.pth
+python run.py wang2025_eegmamba szcore-score --dataset siena --checkpoint result_model/<name>.pth
 ```
 
 ## References

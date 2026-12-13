@@ -40,8 +40,8 @@ def load_model(path):
 
 def predict_probs(edf, model):
     """ Inference step:
-        Converts input test data from BIDS EEG dataset into format expected by the fine-tuned model. 
-        Then uses model to predict seizure occurrence probabilities in test data.
+        Converts input test data from BIDS EEG dataset into format expected by the fine-tuned model. Then uses model 
+        to score each test data segment for seizure activity. Sigmoid converts logits to probabilities.
         Returns segment start times (s), probability per segment, and recording info for one .edf file.
     """
     raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)  # raw is TEST EEG recording data from EDF file

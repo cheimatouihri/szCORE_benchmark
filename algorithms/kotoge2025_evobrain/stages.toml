@@ -4,19 +4,36 @@
 # run_all.sh runs from within upstream/EvoBrain dir
 
 [defaults]
-tusz = "../../../../data/tuh_eeg"  # TUH dataset
-chbmit = "../../../../data/chbmit_bids"  # CHB-MIT dataset
+python = "python3.9"
+tuh = "../../../../data/tuh_eeg"  # TUH dataset (raw version) used for training
+siena = "../../../../data/siena"
+seizeit = "../../../../data/seizeit"
 resampled = "../../../../data/tuh_evobrain_resampled"  # .h5 output of resampling step
 preprocessed = "../../../../data/tuh_evobrain_preprocessed"  # .h5 output of FFT preprocessing step
-out_dir = "../../results"
+model_dir = "../../results"
+dataset = "siena"  # dataset to use for SzCORE evaluation (defaults to 'siena')
+checkpoint = "results/<path>/best.pth.tar"   # path to specific saved model to evaluate against SzCORE
+reference = "../../data/{dataset}"  # labels to score against
+thr = "0.881"  # SzCORE prediction threshold. Can be multiple comma-separated.
 
 [stages.setup]
 about = "create .venv with EvoBrain's dependencies"
 run = '''
-python -m venv .venv &&
+{python} -m venv .venv &&
+.venv/bin/pip install --no-cache-dir torch==2.5.1 &&
+.venv/bin/pip install --no-cache-dir https://github.com/state-spaces/mamba/releases/download/v2.2.4/mamba_ssm-2.2.4%2Bcu12torch2.5cxx11abiFALSE-cp39-cp39-linux_x86_64.whl &&
 .venv/bin/pip install -r requirements.txt
 '''
 
 [stages.reproduce]
 about = "preprocess, then train"
-run = "bash reproduce/run_all.sh {tusz} {resampled} {preprocessed} {out_dir}"
+run = "bash reproduce/run_all.sh {tuh} {resampled} {preprocessed} {model_dir}"
+
+[stages.szcore-predict]
+about = "generate prediction TSVs for dataset {dataset} using provided model .pth, using different thresholds, to evaluate against SzCORE"
+run = "python szcore/szcore_predict.py {reference} results/szcore/{dataset} {checkpoint} --threshold {thr}"
+
+[stages.szcore-score]
+about = "score TSVs for dataset {dataset} with SzCORE's own scorer"
+env = "scoring"
+run = "python -m szcore_evaluation {reference} results/szcore/{dataset} results/szcore/{dataset}.json"

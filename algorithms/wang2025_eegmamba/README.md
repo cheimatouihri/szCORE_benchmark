@@ -26,7 +26,7 @@ Filenames are the modified file copies we used for reproduction.
 | Step | What happens | Where |
 |---|---|---|
 | Data | CHB-MIT dataset (16 bipolar montage channels) for fine-tuning for the downstream seizure-detection task | [not in repo] |
-| Windows | 10 seconds, resampled to 200 Hz | `preprocessing/preprocessing_for_finetuning/CHB-MIT/process2_minmodified.py`, `datasets/chb_dataset_reproducible.py` |
+| Preprocessing | Segments data into 10-second windows, fast Fourier transform (FFT)-resampled to 200 Hz, and labels based on annotations. | `preprocessing/preprocessing_for_finetuning/CHB-MIT/process[12]_minmodified.py`, `datasets/chb_dataset_reproducible.py` |
 | Model | EEG foundation model built on bidirectional encoder consisting of Mamba (state-space) blocks. Pre-trained and then fine-tuned for seizure detection task. | `finetune_main_deterministic.py` and the model code it imports |
 | Validation/Test Splits | CHB-MIT dataset. Code differs from paper. See note below.* | `preprocessing/preprocessing_for_finetuning/CHB-MIT/process2_minmodified.py` |
 | Performance Metrics | Accuracy, PR-AUC, ROC-AUC | `finetune_main_deterministic.py` |
@@ -54,8 +54,8 @@ From the repository root (`python run.py wang2025_eegmamba` lists every stage an
 ```bash
 python run.py wang2025_eegmamba setup
 python run.py wang2025_eegmamba reproduce
-python run.py wang2025_eegmamba szcore-predict --dataset siena --checkpoint result_model/<name>.pth
-python run.py wang2025_eegmamba szcore-score --dataset siena --checkpoint result_model/<name>.pth
+python run.py wang2025_eegmamba szcore-predict --dataset seizeit --checkpoint result_model/<name>.pth
+python run.py wang2025_eegmamba szcore-score --dataset seizeit --checkpoint result_model/<name>.pth
 ```
 
 *NOTE: To run fine-tuning with different seeds, the seed needs to be manually updated in `reproduce/run_all_deterministic.sh`.

@@ -1,6 +1,6 @@
-""" Segment resampled EEG recordings into fixed-length "clips," label each segment
-    seizure (1) / no seizure (0) based on the BIDS events.tsv, split segment by subject
-    into train/validation/test sets, and write the marker files required by the dataloader.
+""" Segment resampled EEG recordings into fixed-length "clips," label each clip
+    seizure (1) / no seizure (0) based on annotation files, assign clips according to official
+    train/dev/eval splits, and write the marker files required by the dataloader.
 """
 
 import os, sys, argparse, h5py, random, collections

@@ -5,12 +5,13 @@
 python = "python3.10"
 tusz = "../../data/tusz"
 siena = "../../data/siena"
+seizeit = "../../data/seizeit"
 chbmit = "../../data/chbmit"  # CHB-MIT dataset (raw version) for finetuning
 preprocessed = "../../data/chbmit_eegmamba_preprocessed"  # directory for output of process1, input to process2
 foundation = "weights"  # directory to hold pretrained EEGMamba weights
 cuda = "0"
 num_workers = "4"
-dataset = "siena"  # dataset to use for SzCORE evaluation (defaults to 'siena')
+dataset = "seizeit"  # dataset to use for SzCORE evaluation (defaults to 'seizeit')
 model_dir = "result_model"  # fine-tuned model is saved here
 checkpoint = "{model_dir}/<name>.pth"   # .pth filename of specific saved model to evaluate against SzCORE
 reference = "../../data/{dataset}"  # labels to score against

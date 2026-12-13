@@ -1,12 +1,11 @@
 # Runs a trained EvoBrain checkpoint (best.pth.tar from the TUSZ detection run) over every recording of a SzCORE BIDS
 # dataset and writes one events TSV per recording, for szcore-evaluation.
 # usage: python szcore/szcore_predict.py <bids_root> <out_dir> <best.pth.tar> [--threshold 0.3,0.5,0.7]
-# With several thresholds the model runs once per recording and TSVs go to <out_dir>/thr_<t>/.
 #
 # Preprocessing replicates the authors' TUSZ detection pipeline (data/dataloader_detection_modified.py):
-#   19 referential channels (uV) -> scipy.signal.resample to 200 Hz -> non-overlapping 12 s clips -> 12 x 1 s slices
+#   19 referential channels (microvolts) -> scipy.signal.resample to 200 Hz -> non-overlapping 12 s clips -> 12 x 1 s slices
 #   -> log amplitude of the FFT (100 positive bins) -> x = (feature - mean) / std with the training statistics;
-#   adj = per-time-step top-3 directed correlation graph built from the UN-standardized features.
+#   adj = per-time-step top-3 directed correlation graph built from the unstandardized features.
 import sys, os, argparse, json, pickle, warnings
 from argparse import Namespace
 import numpy as np, mne, torch
@@ -15,20 +14,21 @@ from scipy import signal
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'upstream', 'EvoBrain'))  # the authors' modules (model, data, utils)
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'shared'))
-import szcore_io
+import szcore_utils
 
 # constants.py INCLUDED_CHANNELS (without the 'EEG ' prefix), in training order
 CHANNELS = ['FP1', 'FP2', 'F3', 'F4', 'C3', 'C4', 'P3', 'P4', 'O1', 'O2',
             'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'FZ', 'CZ', 'PZ']
-FS_MODEL = 200            # constants.FREQUENCY
-STEP_S = 1                # args.time_step_size
-TOP_K = 3                 # args.top_k
+FS_MODEL = 200  # frequency (in Hz) expected by model, to resample input test data to
+STEP_S = 1  # args.time_step_size
+TOP_K = 3  # args.top_k
 
 MODEL_MODULE = 'model.EvoBrain'
 DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 
 def load_model(ckpt_path, args):
+    """ Load model to generate predictions. """
     import importlib
     if DEVICE.type != 'cuda':
         warnings.warn('EvoBrain uses mamba_ssm.Mamba, whose kernels need CUDA: expect a failure on CPU.')
@@ -42,7 +42,8 @@ def load_model(ckpt_path, args):
 
 def load_scalers(scaler_dir, max_seq_len):
     """Per-channel mean / std arrays of shape (1, 19, 1), fitted on the training clips' log-FFT features by the
-    preprocessing script, as used by utils.StandardScaler. They broadcast against (N, T, 19, 100)."""
+    preprocessing script, as used by utils.StandardScaler. They broadcast against (n, T, 19, 100)
+    (where n is the number of clips)."""
     out = []
     for kind in ('means', 'stds'):
         with open(os.path.join(scaler_dir, f'{kind}_seq2seq_fft_{max_seq_len}s_szdetect_single.pkl'), 'rb') as f:
@@ -67,7 +68,8 @@ def log_fft(slices):
 
 
 def build_adj(feat, top_k=TOP_K):
-    """(N, T, 19, D) un-standardized features -> (N, T, 19, 19) float32 adjacency.
+    """(n, T, 19, D) un-standardized features -> (n, T, 19, 19) float32 adjacency. n is number of clips, 
+    T is number of time steps (12 for 12s clip), D is number of features per channel per time step.
     Same as SeizureDataset._get_indiv_graphs per time step: normalized cross-correlation (a dot product for equal
     length signals), abs, diagonal 1, then keep each node's top-k outgoing edges plus the diagonal."""
     dot = feat @ feat.swapaxes(-1, -2)
@@ -87,28 +89,40 @@ def build_adj(feat, top_k=TOP_K):
 
 
 def predict_probs(edf, model, args, scalers, batch_size):
-    window_s = args.max_seq_len
-    raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)
-    info = szcore_io.recording_info(raw)
-    fs = raw.info['sfreq']
-    sig = szcore_io.load_referential(raw, CHANNELS)             # (19, n) in uV, training order
-    sig = resample(sig, fs)
-    n = sig.shape[1] // (window_s * FS_MODEL)                   # full clips only; a trailing partial clip is dropped
+    """ Inference step:
+        Converts input test data from BIDS EEG dataset into format expected by the model. Then uses the model 
+        to score each test data clip for seizure activity. Sigmoid converts logits to probabilities.
+        Returns clip start times (s), probability per clip, and recording info for one .edf file.
+    """
+    window_s = args.max_seq_len  # clip length in seconds used for training
+    raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)  # raw is TEST EEG recording data from EDF file
+    info = szcore_utils.recording_info(raw)  # get TEST recording duration and start
+    fs = raw.info['sfreq']  # original sampling frequency of test recording
+    # accord TEST data montage (channel order) with that of TRAINING data.
+    # sig is TEST data, shape (n_channels (19), n_measurements), in microvolts.
+    sig = szcore_utils.load_referential(raw, CHANNELS)
+    sig = resample(sig, fs)  # resample test data frequency to match training
+    n = sig.shape[1] // (window_s * FS_MODEL)  # number of clips (full ones only, as in training)
     if n == 0:
         return np.zeros(0), np.zeros(0), info
+    # transform input data into the format the model expects
     steps = window_s // STEP_S
+    # cut the recording into clips
     sig = sig[:, :n * window_s * FS_MODEL].reshape(len(CHANNELS), n, steps, STEP_S * FS_MODEL)
-    feat = log_fft(sig.transpose(1, 2, 0, 3))                   # (N, T, 19, 100)
-    adj = build_adj(feat)                                       # from un-standardized features
+    feat = log_fft(sig.transpose(1, 2, 0, 3))  # (n_clips, T, 19, 100)
+    adj = build_adj(feat)  # from un-standardized features
     mean, std = scalers
-    x = ((feat - mean) / std).astype(np.float32)
+    x = ((feat - mean) / std).astype(np.float32)  # z-normalize
     probs = []
     with torch.no_grad():
+        # loop over test data batches
         for i in range(0, n, batch_size):
             xb = torch.from_numpy(x[i:i + batch_size]).to(DEVICE)
             ab = torch.from_numpy(adj[i:i + batch_size]).to(DEVICE)
             seq_lengths = torch.full((len(xb),), window_s, dtype=torch.long, device=DEVICE)
+            # generate predictions based on transformed input data
             logits, _ = model(xb, seq_lengths, ab)
+            # Model returns one logit per window. Use sigmoid to transform logit to probability.
             probs.append(torch.sigmoid(logits.reshape(-1)).cpu().numpy())
     return np.arange(n) * window_s, np.concatenate(probs), info
 
@@ -133,9 +147,11 @@ if __name__ == '__main__':
     batch_size = cli.batch_size or args.test_batch_size
     thresholds = [float(t) for t in cli.threshold.split(',')]
 
-    for edf, rel in szcore_io.iter_recordings(cli.bids_root):
+    # loop over each EEG recording in test dataset
+    for edf, rel in szcore_utils.iter_recordings(cli.bids_root):
         starts, probs, info = predict_probs(edf, model, args, scalers, batch_size)
         for t in thresholds:
-            path = szcore_io.output_path(cli.out_dir, rel, t if len(thresholds) > 1 else None)
-            szcore_io.write_tsv(path, starts, (probs > t).astype(int), args.max_seq_len, info)
+            path = szcore_utils.output_path(cli.out_dir, rel, t if len(thresholds) > 1 else None)
+            # pass windows and prediction to generate output prediction TSV
+            szcore_utils.write_tsv(path, starts, (probs > t).astype(int), args.max_seq_len, info)
         print(rel)
