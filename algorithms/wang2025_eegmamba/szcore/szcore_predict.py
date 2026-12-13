@@ -40,8 +40,9 @@ def load_model(path):
 
 def predict_probs(edf, model):
     """ Inference step:
-        Convert input test data from BIDS EEG dataset into format expected by the fine-tuned model. 
-        Then use model to predict where seizures occur in the test dataset.
+        Converts input test data from BIDS EEG dataset into format expected by the fine-tuned model. 
+        Then uses model to predict seizure occurrence probabilities in test data.
+        Returns segment start times (s), probability per segment, and recording info for one .edf file.
     """
     raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)  # raw is TEST EEG recording data from EDF file
     info = szcore_utils.recording_info(raw)  # get TEST recording duration and start

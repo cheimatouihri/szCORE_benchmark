@@ -12,7 +12,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'shared'))
-import szcore_io
+import szcore_utils
 from train import get_cnn  # model definition used for training
 
 BATCH_SIZE = 64
@@ -41,21 +41,30 @@ def load_model(path):
 
 
 def predict_logits(edf, model, channels, fs, segment_s):
-    """ Returns segment start times (s), seizure logits and recording info for one .edf file. """
-    raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)
-    info = szcore_io.recording_info(raw)  # (duration, start), before any resampling
+    """ Inference step:
+        Converts input test data from BIDS EEG dataset into format expected by the model. 
+        Then uses the model to score each segment for seizure activity.
+        Returns segment start times (s), logit per segment, and recording info for one .edf file.
+    """
+    raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)  # raw is the EEG recording data from the EDF file
+    info = szcore_utils.recording_info(raw)  # (duration, start), before any resampling
     if raw.info['sfreq'] != fs:
-        raw.resample(fs, verbose=False)
-    sig = szcore_io.load_bipolar(raw, channels)  # EEG signals: (16, n_samples), in training order
+        raw.resample(fs, verbose=False)  # resample data frequency if it does not match training
+    # accord data montage (bipolar/unipolar and channel order) with that of TRAINING data.
+    # sig is the data, shape (n_channels (16), n_measurements), in microvolts.
+    sig = szcore_utils.load_bipolar(raw, channels)
     win = fs * segment_s
-    n = sig.shape[1] // win  # number of segments - full segments only - trailing partial segment is dropped
+    n = sig.shape[1] // win  # number of windows/segments (full ones only, as in training)
     if n == 0:
         return np.zeros(0), np.zeros(0), info
-    X = sig[:, :n * win].reshape(len(channels), n, win).transpose(1, 0, 2)   # (N, 16, 2560)
+    # transform input data into the format the model expects.
+    # cut into windows: reshape + transpose to (n, 16, 2560), where n is number of windows,
+    # 16 is number of channels, 2560 is number of measurements per channel per window.
+    X = sig[:, :n * win].reshape(len(channels), n, win).transpose(1, 0, 2)
     X = np.ascontiguousarray(X, dtype=np.float32)
     logits = []
     with torch.no_grad():
-        # iterate over each batch of segments
+        # loop over data batches
         for i in range(0, n, BATCH_SIZE):
             batch = torch.from_numpy(X[i:i + BATCH_SIZE]).to(device)
             output = model(batch)  # shape (batch, 1)
@@ -71,12 +80,12 @@ def main():
     print(f"Using logit threshold {threshold:.4f}", flush=True)
 
     # iterate over each edf file
-    for edf, rel in szcore_io.iter_recordings(args.in_dir):
+    for edf, rel in szcore_utils.iter_recordings(args.in_dir):
         # make prediction (get logit) for each EEG segment
         starts, logits, info = predict_logits(edf, model, bundle["channels"], bundle["fs"], bundle["segment_s"])
-        path = szcore_io.output_path(args.out_dir, rel, None)
+        path = szcore_utils.output_path(args.out_dir, rel, None)
         # write predictions to TSV output
-        szcore_io.write_tsv(path, starts, (logits >= threshold).astype(int), bundle["segment_s"], info)
+        szcore_utils.write_tsv(path, starts, (logits >= threshold).astype(int), bundle["segment_s"], info)
         print(rel, flush=True)
 
 

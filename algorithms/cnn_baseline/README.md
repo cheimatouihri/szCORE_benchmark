@@ -19,8 +19,8 @@ The training code is based on the CNN training code from Lab 8.
 ```bash
 python run.py cnn_baseline setup           # create .venv, install requirements
 python run.py cnn_baseline train           # preprocess + train
-python run.py cnn_baseline szcore-predict  # generate predictions for the other datasets
-python run.py cnn_baseline szcore-score    # score predictions with SzCORE
+python run.py cnn_baseline szcore-predict --dataset siena --checkpoint result_model/cnn_chbmit.pth  # generate predictions for the other datasets
+python run.py cnn_baseline szcore-score --dataset siena --checkpoint result_model/cnn_chbmit.pth  # score predictions with SzCORE
 ```
 
 Or call the scripts directly:

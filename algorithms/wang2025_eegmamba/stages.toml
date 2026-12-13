@@ -14,7 +14,6 @@ dataset = "siena"  # dataset to use for SzCORE evaluation (defaults to 'siena')
 model_dir = "result_model"  # fine-tuned model is saved here
 checkpoint = "{model_dir}/<name>.pth"   # .pth filename of specific saved model to evaluate against SzCORE
 reference = "../../data/{dataset}"  # labels to score against
-szcore_dir = "szcore/predictions"  # output directory for SzCORE prediction TSVs
 thr = "0.5"  # SzCORE prediction threshold. Can be multiple comma-separated.
 
 [stages.setup]
