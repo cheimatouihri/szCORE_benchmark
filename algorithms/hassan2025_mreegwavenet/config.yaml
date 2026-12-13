@@ -1,0 +1,35 @@
+# MR-EEGWaveNet reproduction settings.
+
+# data
+siena_dir: ../../data/raw/siena-scalp-eeg/1.0.0       # raw Siena (PN00/, PN01/, ...), 512 Hz EDFs
+cache_dir: ../../data/cache/mreegwavenet_500hz_all    # training windows written by build_windows.py
+patients: null                                        # null = all 14; or a list, e.g. [PN00, PN09]
+
+# training windows (build_windows.py)
+windows:
+  seizure_stride_s: 2            # 10 s seizure windows, 80% overlap
+  nonseizure_pool_factor: null   # null = all non-seizure windows; a number = random pool of that many x the seizure windows
+  seed: 0
+
+# training (paper / authors' code)
+runs: [0, 1, 2]          # paper: mean of 3 runs
+epochs: 300
+patience: 30
+batch_size: 32
+lr: 1.0e-3
+class_ratio: 2           # 1:2 seizure:non-seizure windows, resampled each epoch
+train_val_ratio: 0.7
+
+# retraining variants: only these settings differ
+variants:
+  original:              # the authors' code as published
+    input_scale: 1.0     # volts
+    trainer: upstream    # upstream/trainer.py, unchanged
+  reproduced:            # with our corrections, see README "What we changed"
+    input_scale: 1.0e+6  # microvolts: with volt-scale inputs, BatchNorm's eval-mode loss was ~7x the train-mode loss
+    trainer: reproduce   # reproduce/trainer_fixed.py: early stopping could return the untrained model
+  ablation_volts:
+    input_scale: 1.0     # volts
+    trainer: reproduce   # reproduce/trainer_fixed.py: early stopping could return the untrained model
+    runs: [0]            # only one run, to save time
+  

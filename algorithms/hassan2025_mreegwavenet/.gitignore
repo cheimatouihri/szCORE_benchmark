@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+*.pt
+*.npz
+*.log
+results/szcore/*_probs/*.npy

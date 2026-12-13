@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+
+# weights: downloaded from the authors' Drive or produced by fine-tuning (see README)
+models/
+*.pth
+
+# large or regenerable outputs
+*.log
+*.npz
+*.npy
+results/szcore/*_probs/
