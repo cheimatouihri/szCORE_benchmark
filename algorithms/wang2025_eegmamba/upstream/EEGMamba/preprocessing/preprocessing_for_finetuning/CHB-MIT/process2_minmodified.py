@@ -8,7 +8,7 @@ import argparse
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description=("Preprocess seizure dataset in BIDS-compatible format: get seizure start/end times. " 
+        description=("Preprocess CHB-MIT seizure dataset: get seizure start/end times. " 
         "Outputs one .pkl file per EEG recording.")
     )
     parser.add_argument("-i", "--in_dir", required=True, help="Path to directory with output of process1.")

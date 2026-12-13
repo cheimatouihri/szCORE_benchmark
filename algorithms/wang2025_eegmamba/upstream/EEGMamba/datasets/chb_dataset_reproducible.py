@@ -1,4 +1,4 @@
-# Copy of chb_dataset.py for reproducible runs (used by both the _deterministic and the _statrepro versions).
+# Copy of chb_dataset.py for deterministic runs.
 # Changes vs. chb_dataset.py:
 #   1. The file list is sorted. os.listdir() returns files in filesystem order, which is not guaranteed to be the same
 #      across machines/filesystems, and the shuffled training order is a permutation of that list.

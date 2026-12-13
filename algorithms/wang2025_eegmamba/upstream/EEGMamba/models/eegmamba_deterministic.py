@@ -1,4 +1,4 @@
-# Copy of eegmamba.py for bit-exact deterministic runs. Changes: imports MixerModel from
+# Copy of eegmamba.py for deterministic runs. Changes: imports MixerModel from
 # modules.mixer_seq_simple_deterministic (pure PyTorch, no mamba_ssm/Triton) and sets fused_add_norm=False
 # (the fused Triton add+norm is replaced by the mathematically identical unfused path).
 import torch

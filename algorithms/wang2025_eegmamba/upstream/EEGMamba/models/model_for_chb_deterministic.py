@@ -1,4 +1,4 @@
-# Copy of model_for_chb.py for bit-exact deterministic runs. Only change: the backbone comes from
+# Copy of model_for_chb.py for deterministic runs. Only change: the backbone comes from
 # models.eegmamba_deterministic (pure-PyTorch Mamba2). State-dict keys are identical to model_for_chb.Model.
 import torch
 import torch.nn as nn
