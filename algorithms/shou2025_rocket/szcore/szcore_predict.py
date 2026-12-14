@@ -13,7 +13,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 CHANNELS = ['FP1', 'F3', 'C3', 'P3', 'O1', 'F7', 'T3', 'T5', 'FZ', 'CZ', 'PZ', 'FP2', 'F4', 'C4', 'P4', 'O2', 'F8', 'T4', 'T6']  # training order
 EPOCH = 8  # s, config.yaml's epoch_duration
 
-# a model trained on a GPU holds CUDA tensors: load them onto the CPU
+DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')  # the GPU when the job has one
+# a model trained on a GPU holds CUDA tensors: load them onto the CPU first
 torch.storage._load_from_bytes = lambda b: torch.load(io.BytesIO(b), map_location='cpu', weights_only=False)
 
 
@@ -21,7 +22,8 @@ def load_model(path):
     model = joblib.load(path)
     for m in getattr(model, 'derockets', [model]):  # each Detach-ROCKET of an ensemble, or the model itself
         if hasattr(getattr(m, '_full_transformer', None), 'device'):
-            m._full_transformer.device = torch.device('cpu')
+            m._full_transformer.device = DEVICE
+            m._full_transformer.to(DEVICE)
     return model
 
 
