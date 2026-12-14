@@ -6,6 +6,7 @@ python = "python3.10"
 tusz = "../../data/tusz"
 siena = "../../data/siena"
 seizeit = "../../data/seizeit"
+dianalund = "../../data/dianalund"
 chbmit = "../../data/chbmit"  # CHB-MIT dataset (raw version) for finetuning
 preprocessed = "../../data/chbmit_eegmamba_preprocessed"  # directory for output of process1, input to process2
 foundation = "weights"  # directory to hold pretrained EEGMamba weights

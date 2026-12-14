@@ -4,6 +4,8 @@
 bids_path = "../../data/bids"  # path to BIDS-format dataset dirs for training and for SzCORE evaluation
 tusz = "../../data/tusz"
 siena = "../../data/siena"
+dianalund = "../../data/dianalund"
+seizeit = "../../data/seizeit"
 chbmit = "../../data/chbmit"  # CHB-MIT dataset (raw version) used for training
 preprocessed = "../../data/baseline_preprocessed"
 dataset = "siena"  # dataset to use for SzCORE evaluation (defaults to 'siena')

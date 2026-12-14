@@ -100,3 +100,4 @@ def write_tsv(path, starts, y, window_s, info, min_duration=0.0, merge_gap=0.0):
     for a in annotations.events:
         a['dateTime'] = start or 'n/a'          # recording start, as in the dataset's own events.tsv
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    annotations.saveTsv(path)

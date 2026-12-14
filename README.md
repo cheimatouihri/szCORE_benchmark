@@ -63,3 +63,8 @@ python run.py shou2025_rocket reproduce          # the paper's experiment (needs
 python run.py shou2025_rocket szcore-predict --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl
 python run.py shou2025_rocket szcore-score --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl
 ```
+
+## Compute Platform
+
+All compute jobs were run on EPFL's Research Computing Platform (RCP). All datasets used were provided to us by our host lab, the [Embedded Systems Lab](https://www.epfl.ch/labs/esl/).
+

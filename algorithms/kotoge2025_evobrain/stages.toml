@@ -8,6 +8,7 @@ python = "python3.9"
 tuh = "../../../../data/tuh_eeg"  # TUH dataset (raw version) used for training
 siena = "../../../../data/siena"
 seizeit = "../../../../data/seizeit"
+dianalund = "../../../../data/dianalund"
 resampled = "../../../../data/tuh_evobrain_resampled"  # .h5 output of resampling step
 preprocessed = "../../../../data/tuh_evobrain_preprocessed"  # .h5 output of FFT preprocessing step
 model_dir = "../../results"
