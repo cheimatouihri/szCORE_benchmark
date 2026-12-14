@@ -1,15 +1,14 @@
 # SzCORE benchmark
 
-Seizure-detection algorithms from published papers, reproduced the way their authors ran them, then tested on the
-[SzCORE benchmark](https://epilepsybenchmarks.com/benchmark/). Each algorithm has its own folder with its own
-environment and stages.
+We chose seizure-detection algorithms from recently published papers (2025-2026), reproduced the way their authors ran them, then tested on the [SzCORE benchmark](https://epilepsybenchmarks.com/benchmark/). 
+Each algorithm has its own folder with its own environment and stages.
 
 ## Reproduce Our Results
-See [Quick Start Examples](#quick-start-examples) for more command examples.
+See [Quick Start](#quick-start) for more command examples.
 
 Steps to run SzCORE evaluation:
-1. Download [pre-trained models](https://drive.google.com/drive/u/2/folders/1IwmECqfFLnN62ALqkQbFycMby6h0_PVW)
-2. Set up scoring environment: `python run.py shared setup`
+1. Download [pre-trained models](https://drive.google.com/drive/u/2/folders/1IwmECqfFLnN62ALqkQbFycMby6h0_PVW) from Google Drive and copy to compute platform
+2. Set up scoring environment: `python run.py shared setup` (note: works with python 3.12 image on RCP)
 3. Use model to generate predictions, e.g.: `python run.py shou2025_rocket szcore-predict --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl`
 4. Generate SzCORE scores, e.g.: `python run.py shou2025_rocket szcore-score --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl`
 
@@ -52,7 +51,7 @@ algorithms/
 
 Running a stage adds `results/` (our scores), `models/` and the environment `.venv`; only `results/` goes in git.
 
-## Quick Start Examples
+## Quick Start
 
 ```bash
 python run.py                                    # list the algorithms
