@@ -8,14 +8,29 @@ See [Quick Start](#quick-start) for more command examples.
 
 Steps to run SzCORE evaluation:
 1. Download [pre-trained models](https://drive.google.com/drive/u/2/folders/1IwmECqfFLnN62ALqkQbFycMby6h0_PVW) from Google Drive and copy to compute platform
-2. Set up scoring environment: `python run.py shared setup` (note: works with python 3.12 image on RCP)
-3. Use model to generate predictions, e.g.: `python run.py shou2025_rocket szcore-predict --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl`
-4. Generate SzCORE scores, e.g.: `python run.py shou2025_rocket szcore-score --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl`
+2. Set up scoring environment (note: works with python 3.12 image on RCP):
+   ```bash
+   python run.py shared setup
+   ```
+3. Use model to generate predictions, e.g.:
+   ```bash
+   python run.py shou2025_rocket szcore-predict --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl
+   ```
+4. Generate SzCORE scores, e.g.:
+   ```bash
+   python run.py shou2025_rocket szcore-score --dataset siena --checkpoint models/<model>_<time>_split_<k>.pkl
+   ```
 
 Steps to retrain models:
 1. Copy datasets into `data/` (see [here](data/README.md) for details)
-2. Set up model training environment, e.g.: `python run.py shou2025_rocket setup`
-3. Run training, e.g.: `python run.py shou2025_rocket reproduce`
+2. Set up model training environment, e.g.: 
+   ```bash
+   python run.py shou2025_rocket setup
+   ```
+3. Run training, e.g.:
+   ```bash
+   python run.py shou2025_rocket reproduce
+   ```
 4. Follow steps above to run SzCORE evaluation, starting at step 2
 
 ## Algorithms
