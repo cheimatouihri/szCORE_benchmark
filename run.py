@@ -3,7 +3,18 @@
 #   python run.py <algorithm>                       list its stages
 #   python run.py <algorithm> <stage> [--key value ...]
 # Each folder's stages.toml says exactly what a stage runs. Commands run from that folder, in its environment.
-import os, sys, subprocess, tomllib
+
+import os, sys, subprocess
+# Install tomli to use stages.toml with python versions < 3.11.
+# If this fails, manually pip install tomli in the .venv.
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import subprocess, sys, site, importlib
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "--user", "tomli"])
+    site.addsitedir(site.getusersitepackages())
+    importlib.invalidate_caches()
+    import tomli as tomllib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FOLDERS = {n: os.path.join(ROOT, 'algorithms', n) for n in sorted(os.listdir(os.path.join(ROOT, 'algorithms')))
