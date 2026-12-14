@@ -13,7 +13,7 @@ See [Quick Start](#quick-start) for more command examples.
    ```bash
    git clone https://github.com/cheimatouihri/szCORE_benchmark.git
    ```
-2. Download [pre-trained models](https://drive.google.com/drive/u/2/folders/1IwmECqfFLnN62ALqkQbFycMby6h0_PVW) from Google Drive into their algorithm's folder. Each algorithm's README says which files go where (e.g. `algorithms/shou2025_rocket/models/`, `algorithms/stiehl2026_bte/runs/`)
+2. Download [pre-trained models](https://drive.google.com/drive/folders/1IwmECqfFLnN62ALqkQbFycMby6h0_PVW?usp=drive_link) from Google Drive into their algorithm's folder. Each algorithm's README says which files go where (e.g. `algorithms/shou2025_rocket/models/`, `algorithms/stiehl2026_bte/runs/`)
 3. Copy datasets into `data/` (see [here](data/README.md) for details)
 4. Set up model training/inference environment, e.g.: 
    ```bash

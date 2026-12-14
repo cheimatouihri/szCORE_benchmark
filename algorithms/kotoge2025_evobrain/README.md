@@ -3,7 +3,7 @@
 *EvoBrain: Dynamic multi-channel EEG graph modeling for time-evolving brain networks.* Advances in Neural Information
 Processing Systems (NeurIPS 2025). arXiv: [2509.15857](https://arxiv.org/abs/2509.15857)
 
-EvoBrain is a novel seizure detection algorithm based on Mamba with a graph convolutional network (GCN). Kotoge et al. elaborate a theoretical foundation for the expressivity benefit of choosing a time-then-graph graph neural network (GNN) architecture to map the temporal-spatial dependencies of EEG signals. It is important to note that our results from retraining EvoBrain are not directly comparable to the authors' due to a version difference in the training dataset: Kotoge et al. trained on TUH version 1.5.2, which is no longer available, so we trained on the latest version of TUH, 2.0.6.
+EvoBrain is a novel seizure detection algorithm based on Mamba with a graph convolutional network (GCN). Kotoge et al. elaborate a theoretical foundation for the expressivity benefit of choosing a time-then-graph graph neural network (GNN) architecture to map the temporal-spatial dependencies of EEG signals. It is important to note that our results from retraining EvoBrain are not directly comparable to the authors' due to a version difference in the training dataset: Kotoge et al. trained on the TUH (aka TUSZ) dataset version 1.5.2, which is no longer available. We trained on the latest version of the raw (original, non-BIDS) **TUH dataset, v2.0.6**.
 
 The authors published their code ([Kotoge/EvoBrain](https://github.com/Kotoge/EvoBrain), MIT). This is a **reproduction of their
 code**; every change we made to it is detailed in [What we changed](#what-we-changed).

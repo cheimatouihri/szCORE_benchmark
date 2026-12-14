@@ -1,8 +1,9 @@
 # CNN baseline for seizure detection
 
-A deliberately simple 1D CNN used as a baseline for the SzCORE benchmark.
-It is trained on CHB-MIT only and evaluated on the other SzCORE datasets.
-The training code is based on the CNN training code from Lab 8.
+A deliberately simple 1D CNN used as a baseline for the SzCORE benchmark: three convolutional layers (kernel size 13, 16→32→64 channels) with ReLU, each of the first two followed by average pooling (factor 4), then global average pooling and a linear output.
+We chose 1D convolution to capture the time-series data of EEG as simply as possible. We selected CNN over other simple NN architectures because it is robust to temporal shifts in the input, making it well-suited to handle signals like EEG. We started from the CNN training code and hyperparameters from Lab 8, Exercise 1. We increased the learning rate from 5e-4 to 1e-3 to speed up training and increased the number of epochs from 5 to 10 because training loss was still decreasing after 5. We used kernel size 13 and stride 1 for convolution layers and kernel/stride 4 for average-pooling layers to obtain our targeted receptive field of approximately 1 second. We did not rigorously tune hyperparameters in order to prioritize work on the non-baseline models. The only evaluation performed on the baseline was SzCORE.
+
+The CNN baseline is trained on the raw (original, non-BIDS) version of the **CHB-MIT** dataset and evaluated on the other SzCORE datasets.
 
 ## Pipeline
 
