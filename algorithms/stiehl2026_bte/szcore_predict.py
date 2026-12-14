@@ -21,11 +21,15 @@ def feats(x):  # train.py's feats, without the flip
     return avg if a['montage'] == 'avg' else bip, torch.log(torch.fft.rfft(avg).abs() ** 2 + 1e-6)
 
 
-# train.py's scaler: the same seed draws the same training subsample (its generator's first use)
-xtr = np.memmap(f"{a['data']}/train_x.f16", np.float16, 'r').reshape(-1, 4, WIN)
-t, s = feats(torch.tensor(xtr[np.sort(np.random.default_rng(a['seed']).choice(len(xtr), min(len(xtr), 20000), replace=False))], dtype=torch.float32))
-q5, med, q95 = torch.tensor(np.percentile(t.numpy(), [5, 50, 95], axis=(0, 2)), dtype=torch.float32, device=dev)[..., None]
-smu, ssd = s.mean(0).to(dev), s.std(0).to(dev) + 1e-6
+# train.py's scaler: the same seed draws the same training subsample (its generator's first use). Saved to the run's
+# scaler.npz the first time, so a downloaded run (best.pt, results.json, scaler.npz) needs no training data.
+if not os.path.exists(f'{run}/scaler.npz'):
+    xtr = np.memmap(f"{a['data']}/train_x.f16", np.float16, 'r').reshape(-1, 4, WIN)
+    t, s = feats(torch.tensor(xtr[np.sort(np.random.default_rng(a['seed']).choice(len(xtr), min(len(xtr), 20000), replace=False))], dtype=torch.float32))
+    np.savez(f'{run}/scaler.npz', q=np.percentile(t.numpy(), [5, 50, 95], axis=(0, 2)), mu=s.mean(0).numpy(), sd=s.std(0).numpy())
+sc = np.load(f'{run}/scaler.npz')
+q5, med, q95 = torch.tensor(sc['q'], dtype=torch.float32, device=dev)[..., None]
+smu, ssd = torch.tensor(sc['mu'], device=dev), torch.tensor(sc['sd'], device=dev) + 1e-6
 
 
 def inputs(x):

@@ -7,8 +7,8 @@ tusz = "../../data/tusz_v2.0.3"             # the ORIGINAL TUSZ v2.0.3 (edf/trai
 model = "merged"                            # merged, lstm, gru or ft
 montage = "avg"                             # avg or bip (lstm and gru only)
 seed = "0"
-dataset = "siena"                           # a SzCORE dataset in data/, e.g. siena or bids/seizeit
-checkpoint = "runs/merged_multi_s0"             # a trained model
+dataset = "siena"                           # a SzCORE dataset in data/: siena, seizeit or dianalund
+checkpoint = "runs/merged_multi_s0"         # a trained model: runs/merged_multi_s<seed>
 args = ""                                   # extra train.py options, e.g. "--epochs 300 --patience 100"
 
 [stages.setup]

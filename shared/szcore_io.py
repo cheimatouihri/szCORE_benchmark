@@ -11,8 +11,8 @@ import os
 import numpy as np
 from epilepsy2bids.annotations import Annotations
 
-£ The BIDS files may use the old 10-20 names (T3/T4/T5/T6) and the training data the new ones (T7/T8/P7/P8),
-£ or the other way round. Both sides are mapped to the new names before matching.
+# The BIDS files may use the old 10-20 names (T3/T4/T5/T6) and the training data the new ones (T7/T8/P7/P8),
+# or the other way round. Both sides are mapped to the new names before matching.
 ALIASES = {'T3': 'T7', 'T4': 'T8', 'T5': 'P7', 'T6': 'P8'}
 
 
@@ -22,7 +22,7 @@ def norm_channel_name(name):
     return '-'.join(ALIASES.get(p, p) for p in name.split('-'))
 
 
-£ recordings 
+# recordings 
 def iter_recordings(bids_root):
     """Yields (edf_path, relative events path) for every recording, in the layout szcore_evaluation expects."""
     for edf in sorted(glob.glob(f'{bids_root}/sub-*/ses-*/eeg/*_eeg.edf')):
@@ -39,7 +39,7 @@ def recording_info(raw):
     return raw.n_times / raw.info['sfreq'], raw.info['meas_date']
 
 
-£ channels
+# channels
 def _name_map(raw):
     return {norm_channel_name(c): c for c in raw.ch_names}
 
@@ -63,11 +63,11 @@ def load_bipolar(raw, pairs):
     if all(p in names for p in wanted):
         return load_referential(raw, pairs)
     electrodes = list(dict.fromkeys(e for p in wanted for e in p.split('-')))
-    ref = dict(zip(electrodes, load_referential(raw, electrodes, scale=1)))  £ subtract in volts, then scale,
-    return np.stack([ref[a] - ref[b] for a, b in (p.split('-') for p in wanted)]) * 1e6  £ as the existing scripts do
+    ref = dict(zip(electrodes, load_referential(raw, electrodes, scale=1)))  # subtract in volts, then scale,
+    return np.stack([ref[a] - ref[b] for a, b in (p.split('-') for p in wanted)]) * 1e6  # as the existing scripts do
 
 
-£ events
+# events
 def windows_to_events(starts, y, window_s):
     """Seizure windows -> [[onset, end], ...] in seconds; touching or overlapping windows become one event."""
     events = []
@@ -98,5 +98,5 @@ def write_tsv(path, starts, y, window_s, info, min_duration=0.0, merge_gap=0.0):
     events = postprocess(windows_to_events(starts, y, window_s), min_duration, merge_gap)
     annotations = Annotations.loadEvents(events, duration)
     for a in annotations.events:
-        a['dateTime'] = start or 'n/a'          £ recording start, as in the dataset's own events.tsv
+        a['dateTime'] = start or 'n/a'          # recording start, as in the dataset's own events.tsv
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)

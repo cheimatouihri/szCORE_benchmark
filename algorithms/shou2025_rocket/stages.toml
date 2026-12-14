@@ -29,3 +29,7 @@ about = "compare the TSVs from szcore-predict with the seizure labels of data/<d
 env = "scoring"
 run = "python -m szcore_evaluation {reference} results/szcore/$(basename {checkpoint} .pkl)/{dataset} results/szcore/$(basename {checkpoint} .pkl)/{dataset}.json"
 
+
+[stages.szcore-summary]
+about = "average each model's scored folds (results/szcore/*/<dataset>.json) into results/szcore/summary.md, the numbers in our report"
+run = "python szcore/summary.py results/szcore"
