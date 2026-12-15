@@ -1,17 +1,10 @@
-# Datasets: never in git (licences and size). Only data/README.md is tracked.
+.DS_Store
+
 data/*
 !data/README.md
-
-# Trained models, caches and run scratch: not in git (models are published separately)
-algorithms/*/models/
-algorithms/*/preprocessed/
-algorithms/*/temp.txt
-algorithms/*/ts.csv
-algorithms/*/experiments/*_run/
-algorithms/*/runs/
-# Environments, Python caches, paper PDFs (publishers' copyright)
-.venv*/
+data
 __pycache__/
-*.pdf
-.DS_Store
-reproduced/
+
+eda/results/
+eda/figures/
+
