@@ -41,6 +41,11 @@ Run training, e.g.:
 ```bash
 python run.py shou2025_rocket reproduce
 ```
+
+Or for the baseline model:
+```bash
+python run.py cnn_baseline train
+```
 Some algorithms need data other than the SzCORE versions (e.g. `stiehl2026_bte` needs the original TUSZ v2.0.3); see their README.
 
 ## Algorithms
