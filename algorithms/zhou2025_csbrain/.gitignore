@@ -10,4 +10,7 @@ models/
 *.log
 *.npz
 *.npy
+*.tsv
+*.png
+*.pdf
 results/szcore/*_probs/
