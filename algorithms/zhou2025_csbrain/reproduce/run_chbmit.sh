@@ -11,7 +11,7 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")/.." && pwd)          # algorithms/zhou2025_csbrain
-UP="$HERE/upstream"                              # CSBrain @ 185aee5, unmodified
+UP="$HERE/upstream"                             # CSBrain @ 185aee5, unmodified
 WEIGHTS="$HERE/models/pth/CSBrain.pth"
 RES="$HERE/results"
 : "${CHB_RAW:?set CHB_RAW}"
@@ -22,26 +22,26 @@ export CHB_RAW CHB_OUT
 [ -f "$WEIGHTS" ] || { echo "missing $WEIGHTS"; exit 1; }
 mkdir -p "$RES/logs" "$CHB_OUT"
 
-# ---- 1. process1: keep the bipolar channels of each EDF + seizure times -> one .pkl per recording ------------
+# process1: keep the bipolar channels of each EDF + seizure times -> one .pkl per recording
 #         (CBraMod's list skips chb12, chb13 and chb17, all training patients)
 if [ ! -f "$CHB_OUT/.process1_done" ]; then
   python "$HERE/reproduce/chbmit_process1.py" 2>&1 | tee "$RES/logs/chbmit_process1.log"
   touch "$CHB_OUT/.process1_done"
 fi
 
-# ---- 2. process2: 16 channels, 10 s windows at 256 Hz, labels, split by patient ---------------------------------
-#         code split: train chb01-20, val chb21-22, test chb23-24 (the paper says 1-19 / 20-21 / 22-23)
+# process2: 16 channels, 10 s windows at 256 Hz, labels, split by patient
+# code split: train chb01-20, val chb21-22, test chb23-24 (the paper says 1-19 / 20-21 / 22-23)
 if [ ! -f "$CHB_OUT/.process2_done" ]; then
   python "$HERE/reproduce/chbmit_process2.py" 2>&1 | tee "$RES/logs/chbmit_process2.log"
   touch "$CHB_OUT/.process2_done"
 fi
 for s in train val test; do echo "$s: $(ls "$CHB_OUT/processed_seg/$s" | wc -l) windows"; done
 
-# ---- 2b. one-time cache of the loader's output (reproduce/cache_chbmit.py): bit-identical inputs, much faster epochs
+# one-time cache of the loader's output (reproduce/cache_chbmit.py): bit-identical inputs, much faster epochs
 python "$HERE/reproduce/cache_chbmit.py" 2>&1 | tee -a "$RES/logs/chbmit_cache.log"
 export CHB_CACHE="$CHB_OUT/cache"
 
-# ---- 3. fine-tune with the authors' settings (their sh/finetune_CSBrain_CHB-MIT.sh); reproduce/finetune.py = upstream finetune_main.py + parallel data loading
+# fine-tune with the authors' settings (their sh/finetune_CSBrain_CHB-MIT.sh); reproduce/finetune.py = upstream finetune_main.py + parallel data loading
 for s in $SEEDS; do
   out="$RES/chbmit/seed$s"
   if ls "$out"/*.pth >/dev/null 2>&1; then echo "skip chbmit seed $s"; continue; fi
