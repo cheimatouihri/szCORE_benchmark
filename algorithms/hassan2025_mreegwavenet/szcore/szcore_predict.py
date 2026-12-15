@@ -15,24 +15,36 @@
 #            ({pt} is accepted too, but stages.toml would try to fill it, so use PNXX there.)
 #   [scale]  input unit the model was trained with: 1e6 = microvolts (variant "reproduced", default),
 #            1 = volts (released models and variant "original").
-#
-# Every step follows the paper / our reproduction (reproduce/helpers.py); only reading BIDS and writing TSVs differ:
-#   19 channels in the paper's order -> 500 Hz -> FIR 1-60 Hz -> 50 Hz notch -> x scale
-#   -> non-overlapping 10 s windows -> MR-EEGWaveNet-2 -> seizure if p > 0.5
-#   -> ECOD per recording: keep a positive window only if its anomaly score >= the recording mean (paper Sec. 4.2).
-# Touching seizure windows become one event (SzCORE's TSV holds events, not windows). No other post-processing.
+#   env SHARD=k/n (optional): process only recordings k, k+n, k+2n, ... so n jobs can share one dataset
+#            (speed only: each recording is predicted independently, so the TSVs are identical).
+
 import glob
 import os
 import sys
 
 import mne
 import numpy as np
+import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'reproduce'))                # our reproduction (helpers.py)
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'shared'))      # <repo>/shared/szcore_utils.py
-from helpers import CHANNELS, FS, WIN, ecod_mask, load_model, predict    # noqa: E402
+from helpers import CHANNELS, FS, WIN, ecod_mask, load_model            # noqa: E402
 from szcore_utils import iter_recordings, norm_channel_name, recording_info, write_tsv  # noqa: E402
+
+# GPU if the job has one (speed only), else CPU as before.
+DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
+
+
+@torch.no_grad()
+def predict(model, X, bs=64):
+    """helpers.predict, on DEVICE: seizure probability per window."""
+    probs = []
+    for i in range(0, len(X), bs):
+        _, _, p = model(torch.from_numpy(X[i:i + bs]).to(DEVICE))
+        probs.append(p[:, 1].cpu().numpy())
+    return np.concatenate(probs)
+
 
 # Datasets the model was trained on are not scored, as in the SzCORE challenge paper (Table 6), except Siena with
 # the PNXX pattern: leave-one-subject-out, so each patient is unseen by its model.
@@ -75,7 +87,10 @@ def model_path(pattern, rel, dataset):
 
 def run_dataset(root, out, pattern, scale, loaded):
     dataset = os.path.basename(root.rstrip('/'))
-    for edf, rel in iter_recordings(root):
+    k, n = map(int, os.environ.get('SHARD', '0/1').split('/'))   # SHARD=k/n: only every n-th recording, from k
+    for i, (edf, rel) in enumerate(iter_recordings(root)):
+        if i % n != k:                           # another job (shard) handles it; outputs are the same either way
+            continue
         tsv = os.path.join(out, rel)
         if os.path.exists(tsv):                  # done by an earlier, stopped run
             continue
@@ -84,8 +99,8 @@ def run_dataset(root, out, pattern, scale, loaded):
             paths = sorted(glob.glob(path)) if is_ensemble(path) else [path]
             if not paths or not all(os.path.exists(p) for p in paths):
                 raise SystemExit(f'no model for {rel}: {path}')
-            loaded[path] = [load_model(p) for p in paths]
-            print(f'{len(paths)} model(s): {", ".join(os.path.basename(os.path.dirname(p)) for p in paths)}', flush=True)
+            loaded[path] = [load_model(p).to(DEVICE) for p in paths]
+            print(f'{len(paths)} model(s) on {DEVICE}: {", ".join(os.path.basename(os.path.dirname(p)) for p in paths)}', flush=True)
         raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)
         info = recording_info(raw)               # duration and start of the original recording
         try:

@@ -1,7 +1,14 @@
+# environment
 .venv/
 __pycache__/
 *.pyc
+
+# weights (on Drive, see README) and generated arrays/logs
 *.pt
 *.npz
+*.npy
 *.log
-results/szcore/*_probs/*.npy
+logs/
+
+# SzCORE per-recording outputs (thousands of TSVs + probabilities); the scores <dataset>.json are kept
+results/szcore/*/*/*
