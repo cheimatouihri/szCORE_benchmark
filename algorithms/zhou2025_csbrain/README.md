@@ -37,7 +37,7 @@ Generated data, logs, checkpoints and per-recording SzCORE outputs are not part 
 
 ## Setup
 
-Python 3.11, PyTorch 2.5.1, CUDA 12.4 (the paper's versions and used the image `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime` on the EPFL RCP cluster, A100 40 GB).
+Python 3.11, PyTorch 2.5.1, CUDA 12.4 (the paper's versions), in the image `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime` on an A100 40 GB.
 
 ```bash
 cd algorithms/zhou2025_csbrain
@@ -55,20 +55,14 @@ or `python run.py zhou2025_csbrain setup` from the repository root.
 | our 5 CHB-MIT fine-tuned checkpoints (`seed0` … `seed4`) | [Google Drive folder](https://drive.google.com/drive/folders/1c2k7gNWYmF7t8hazSPOxh1XqRxup6M4w?usp=share_link) | `results/chbmit/seed<N>/` |
 
 
-The authors' folder contains both `pth/` and `pth_downtasks/`; download it and move the two files to the locations above.
-
-Download from the terminal:
-```bash
-pip install gdown
-gdown --folder "https://drive.google.com/drive/folders/1-GsVVewRM0B93H08yts5m53yU2whxYvj?usp=sharing" -O models      # authors' weights
-gdown --folder "https://drive.google.com/drive/folders/1c2k7gNWYmF7t8hazSPOxh1XqRxup6M4w?usp=share_link" -O results/chbmit   # ours
-```
+Our checkpoints are downloaded by the command in [How to run](#how-to-run). The authors' weights are only needed to
+fine-tune or evaluate the released checkpoint: download their folder and move the two files to the locations above.
 
 ## Data
 
 Raw PhysioNet recordings (not BIDS) for the reproduction:
 - CHB-MIT 1.0.0 (`chb01/` … `chb24/`), Siena Scalp EEG 1.0.0 (`PN00/` … `PN17/`).
-- On RCP: `/ro/szcore/raw/physionet.org/files/{chbmit,siena-scalp-eeg}/1.0.0`.
+- Set paths with `--chb_raw` (CHB-MIT) and `SIENA_RAW` (Siena); the defaults in `stages.toml` are our cluster paths.
 
 SzCORE uses the BIDS versions in `<repo>/data/bids/<dataset>`.
 
@@ -184,10 +178,19 @@ validation epoch (dots), so all kept checkpoints come from epochs 1–6. Figure:
 3. **Decision:** a window is seizure if sigmoid > 0.5 (the authors' threshold); touching seizure windows are merged into one event, since SzCORE scores events.
 4. **No other post-processing** (the paper uses none). Window probabilities are saved in `results/szcore/seed0/<dataset>_probs/`.
 
+
+## How to run
+
+From the repository root, with the SzCORE datasets in `data/bids/<dataset>/`:
+
 ```bash
-# from the repo root; GPU recommended (Dianalund, 3,345 recordings: ~30 min on 4 A100 jobs); scoring takes a few minutes
+python run.py zhou2025_csbrain                    # lists every stage and what it does
+python run.py zhou2025_csbrain setup              # environment, once
+(cd algorithms/zhou2025_csbrain && gdown --folder "https://drive.google.com/drive/folders/1c2k7gNWYmF7t8hazSPOxh1XqRxup6M4w?usp=share_link" -O results/chbmit)
 python run.py zhou2025_csbrain szcore-predict --dataset siena
-SHARD=0/4 python run.py zhou2025_csbrain szcore-predict --dataset tuh      # optional: split a dataset over n jobs (k = 0..n-1); outputs identical
-python run.py zhou2025_csbrain szcore-score --dataset siena               # in the shared scoring env (shared/.venv-scoring)
+python run.py zhou2025_csbrain szcore-score   --dataset siena
 ```
-On RCP the scoring venv was built in a `python:3.13` container, so `szcore-score` must run with that image.
+
+The download provides the fine-tuned checkpoint used for SzCORE, so fine-tuning (`reproduce-chbmit`, about 14 h per
+seed on an A100) can be skipped. Other datasets: `seizeit`, `dianalund`, `tuh`.
+
