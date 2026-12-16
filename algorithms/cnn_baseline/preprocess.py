@@ -1,5 +1,6 @@
 from pyedflib import highlevel
 import os
+import sys
 import glob
 import argparse
 import pandas as pd
@@ -34,7 +35,7 @@ def preproc_edf(edf_file, out_dir):
     # skip recordings that don't have all 16 channels
     if not all(ch in channel_mapping for ch in CHANNELS):
         print(f"Skipping {edf_file}: missing channels")
-        return
+        return 0
     data = np.stack([channel_mapping[ch] for ch in CHANNELS]).astype(np.float32)  # (16, T)
 
     # read seizure onsets/durations from events.tsv
@@ -52,6 +53,7 @@ def preproc_edf(edf_file, out_dir):
     # cut into non-overlapping 10 s segments, label 1 if more than half is seizure
     os.makedirs(out_dir, exist_ok=True)
     out_name = os.path.basename(edf_file).replace("_eeg.edf", "")
+    n_written = 0
     for i in range(0, data.shape[1] - WIN + 1, WIN):
         overlap = sum(max(0, min(end, i + WIN) - max(start, i)) for start, end in times)
         label = int(overlap > WIN / 2)
@@ -59,6 +61,8 @@ def preproc_edf(edf_file, out_dir):
             continue
         with open(os.path.join(out_dir, f"{out_name}-{i}.pkl"), "wb") as fh:
             pickle.dump({"X": data[:, i:i + WIN], "y": label}, fh)
+        n_written += 1
+    return n_written
 
 
 def main():
@@ -68,10 +72,19 @@ def main():
     out_dir = args.out_dir
 
     subjects = sorted(glob.glob(os.path.join(in_dir, "sub-*")))
-    for subj in subjects:
-        edfs = sorted(glob.glob(os.path.join(subj, "ses-*", "eeg", "*.edf")))
-        for edf in edfs:
-            preproc_edf(edf, out_dir)
+    if not subjects:
+        sys.exit(f"ERROR: no sub-* folders found in {in_dir}")
+
+    edfs = [e for subj in subjects
+            for e in sorted(glob.glob(os.path.join(subj, "ses-*", "eeg", "*.edf")))]
+    if not edfs:
+        sys.exit(f"ERROR: no sub-*/ses-*/eeg/*.edf files found in {in_dir}")
+
+    total = sum(preproc_edf(edf, out_dir) for edf in edfs)
+    if total == 0:
+        sys.exit(f"ERROR: {len(edfs)} EDF file(s) found but no segments were written "
+                 f"(all skipped for missing channels, too short, or all background dropped)")
+    print(f"Wrote {total} segments to {out_dir}")
 
 
 if __name__ == "__main__":

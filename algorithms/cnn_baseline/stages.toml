@@ -1,12 +1,12 @@
 # What `python run.py cnn_baseline <stage>` runs. Every command runs from this folder, in .venv (made by `setup`).
 
 [defaults]
-bids_path = "../../data/bids"  # path to BIDS-format dataset dirs for training and for SzCORE evaluation
+python = "python3.12"
 tusz = "../../data/tusz"
 siena = "../../data/siena"
 dianalund = "../../data/dianalund"
 seizeit = "../../data/seizeit"
-chbmit = "../../data/chbmit"  # CHB-MIT dataset (raw version) used for training
+chbmit = "../../data/bids/chbmit"  # CHB-MIT dataset (BIDS version) used for training
 preprocessed = "../../data/baseline_preprocessed"
 dataset = "siena"  # dataset to use for SzCORE evaluation (defaults to 'siena')
 model_dir = "result_model"  # model is saved here
@@ -16,7 +16,7 @@ reference = "../../data/{dataset}"  # labels to score against
 [stages.setup]
 about = "create .venv, install dependencies"
 run = '''
-python -m venv .venv &&
+{python} -m venv .venv &&
 .venv/bin/pip install -r requirements.txt
 '''
 
