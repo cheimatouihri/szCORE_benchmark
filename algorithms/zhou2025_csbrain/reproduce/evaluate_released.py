@@ -1,14 +1,4 @@
 """Stage 1: score the authors' released fine-tuned CSBrain model on their own test split.
-
-No training. Uses the authors' model class and data loader from upstream/ unchanged, and the
-same metric code as upstream/finetune_evaluator.py (sigmoid > 0.5, balanced accuracy,
-trapezoidal AUC-PR, AUROC). Besides the score on the whole test set, it reports scores per
-patient and for the paper's test set (PN16 + PN17), and saves every window's score.
-
-usage (from algorithms/zhou2025_csbrain/):
-    python reproduce/evaluate_released.py \
-        --ckpt models/pth_downtasks/<siena checkpoint>.pth \
-        --json_dir $SIENA_OUT/cross_subject_json
 """
 import argparse
 import json
@@ -49,7 +39,7 @@ def metrics(y, s):
     }
 
 
-# Same fields the authors' finetune_main.py passes to the model and loader.
+# settings object the authors' model and loader expect, values upstream/finetune_main.py would pass
 params = argparse.Namespace(model="CSBrain", dropout=0.1, cuda=0, use_pretrained_weights=False,
                             datasets_dir=a.json_dir, batch_size=64, num_workers=8)
 model = model_for_siena.Model(params)

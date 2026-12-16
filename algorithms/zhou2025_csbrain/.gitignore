@@ -5,9 +5,14 @@ __pycache__/
 # weights: downloaded from the authors' Drive or produced by fine-tuning (see README)
 models/
 *.pth
+*.pt
 
 # large or regenerable outputs
-*.log
 *.npz
 *.npy
-results/szcore/*_probs/
+*.tsv
+
+# results: keep only the JSON files
+results/**
+!results/**/
+!results/**/*.json

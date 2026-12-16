@@ -1,50 +1,41 @@
 # Runs MR-EEGWaveNet (Hassan et al., APSIPA 2025) over every recording of a SzCORE BIDS dataset and writes one
 # events TSV per recording, for szcore-evaluation.
-#
-# usage: python szcore/szcore_predict.py <bids_root> <out_dir> <model> [scale]
-#   <bids_root> one dataset (e.g. /ro/szcore/bids/seizeit) -> TSVs in <out_dir>
-#               or the folder of all datasets (/ro/szcore/bids) -> every dataset except TRAINED_ON,
-#               TSVs in <out_dir>/<dataset>
-#   <model>  one checkpoint (.pt), used for every recording, e.g. results/reproduced/PN00_run0/model.pt
-#            or a glob of checkpoints, e.g. 'results/reproduced/PN*_run0/model.pt' (quote it): the models vote and a
-#            window is seizure if more than half of them predict p > 0.5 (majority vote, as ESL's SzCORE
-#            EEGWaveNet 2021 does with its fold models); ECOD is then applied as in the paper
-#            or a pattern with PNXX, e.g. results/reproduced/PNXX_run0/model.pt (the default in stages.toml):
-#              Siena: leave-one-subject-out, sub-XX uses the model trained without patient PNXX (sub-00 = PN00);
-#              any other dataset: majority vote of all the LOSO models (PNXX -> PN*), as for a glob above.
-#            ({pt} is accepted too, but stages.toml would try to fill it, so use PNXX there.)
-#   [scale]  input unit the model was trained with: 1e6 = microvolts (variant "reproduced", default),
-#            1 = volts (released models and variant "original").
-#
-# Every step follows the paper / our reproduction (reproduce/helpers.py); only reading BIDS and writing TSVs differ:
-#   19 channels in the paper's order -> 500 Hz -> FIR 1-60 Hz -> 50 Hz notch -> x scale
-#   -> non-overlapping 10 s windows -> MR-EEGWaveNet-2 -> seizure if p > 0.5
-#   -> ECOD per recording: keep a positive window only if its anomaly score >= the recording mean (paper Sec. 4.2).
-# Touching seizure windows become one event (SzCORE's TSV holds events, not windows). No other post-processing.
+
 import glob
 import os
 import sys
 
 import mne
 import numpy as np
+import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'reproduce'))                # our reproduction (helpers.py)
-sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'shared'))      # <repo>/shared/szcore_utils.py
-from helpers import CHANNELS, FS, WIN, ecod_mask, load_model, predict    # noqa: E402
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'shared'))       # <repo>/shared/szcore_utils.py
+from helpers import CHANNELS, FS, WIN, ecod_mask, load_model             # noqa: E402
 from szcore_utils import iter_recordings, norm_channel_name, recording_info, write_tsv  # noqa: E402
 
-# Datasets the model was trained on are not scored, as in the SzCORE challenge paper (Table 6), except Siena with
-# the PNXX pattern: leave-one-subject-out, so each patient is unseen by its model.
-TRAINED_ON = {'siena'}
+DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
 
+
+@torch.no_grad()
+def predict(model, X, bs=64):
+    """helpers.predict, on DEVICE: seizure probability per window."""
+    probs = []
+    for i in range(0, len(X), bs):
+        _, _, p = model(torch.from_numpy(X[i:i + bs]).to(DEVICE))
+        probs.append(p[:, 1].cpu().numpy())
+    return np.concatenate(probs)
+
+
+TRAINED_ON = {'siena'}
 
 def preprocess(raw, scale):
     """Same steps as helpers.load_recording, on the BIDS channels (names like 'Fp1-Avg')."""
     names = {norm_channel_name(c): c for c in raw.ch_names}             # 'Fp1-Avg' -> 'FP1'; T3/T7 both accepted
     order = [names[norm_channel_name(c)] for c in CHANNELS]
     raw = raw.copy().pick(order).reorder_channels(order)                # 19 channels, paper order
-    raw.resample(FS, verbose='ERROR')           # 256 -> 500 Hz (the model's input size is fixed to 10 s at 500 Hz)
+    raw.resample(FS, verbose='ERROR')                                   # 256 -> 500 Hz (the model's input size is fixed to 10 s at 500 Hz)
     raw.filter(1.0, 60.0, method='fir', verbose='ERROR')
     raw.notch_filter(50.0, verbose='ERROR')
     return raw.get_data().astype(np.float32) * scale
@@ -75,22 +66,25 @@ def model_path(pattern, rel, dataset):
 
 def run_dataset(root, out, pattern, scale, loaded):
     dataset = os.path.basename(root.rstrip('/'))
-    for edf, rel in iter_recordings(root):
+    k, n = map(int, os.environ.get('SHARD', '0/1').split('/'))  
+    for i, (edf, rel) in enumerate(iter_recordings(root)):
+        if i % n != k:                        
+            continue
         tsv = os.path.join(out, rel)
-        if os.path.exists(tsv):                  # done by an earlier, stopped run
+        if os.path.exists(tsv):             
             continue
         path = model_path(pattern, rel, dataset)
         if path not in loaded:
             paths = sorted(glob.glob(path)) if is_ensemble(path) else [path]
             if not paths or not all(os.path.exists(p) for p in paths):
                 raise SystemExit(f'no model for {rel}: {path}')
-            loaded[path] = [load_model(p) for p in paths]
-            print(f'{len(paths)} model(s): {", ".join(os.path.basename(os.path.dirname(p)) for p in paths)}', flush=True)
+            loaded[path] = [load_model(p).to(DEVICE) for p in paths]
+            print(f'{len(paths)} model(s) on {DEVICE}: {", ".join(os.path.basename(os.path.dirname(p)) for p in paths)}', flush=True)
         raw = mne.io.read_raw_edf(edf, preload=True, verbose=False)
-        info = recording_info(raw)               # duration and start of the original recording
+        info = recording_info(raw)             
         try:
             data = preprocess(raw, scale)
-        except KeyError as e:                    # e.g. CHB-MIT: bipolar channels only, no 19 referential electrodes
+        except KeyError as e:                  
             print(f'skip {root}: montage not supported (missing {e})', flush=True)
             return
         X, starts = windows(data)
@@ -101,7 +95,7 @@ def run_dataset(root, out, pattern, scale, loaded):
             post = vote & ecod_mask(X)
         else:
             prob, post = np.zeros(0), np.zeros(0, int)
-        npz = os.path.join(out.rstrip('/') + '_probs', rel.replace('_events.tsv', '.npz'))   # outside the TSV tree
+        npz = os.path.join(out.rstrip('/') + '_probs', rel.replace('_events.tsv', '.npz'))  
         os.makedirs(os.path.dirname(npz), exist_ok=True)
         np.savez(npz, starts=starts, prob=prob, post=post, duration=info[0])
         write_tsv(tsv, starts, post, WIN, info)
@@ -112,13 +106,13 @@ if __name__ == '__main__':
     root, out, pattern = sys.argv[1].rstrip('/'), sys.argv[2], sys.argv[3]
     scale = float(sys.argv[4]) if len(sys.argv) > 4 else 1e6
     loaded = {}
-    if glob.glob(os.path.join(root, 'sub-*')):                       # one dataset
+    if glob.glob(os.path.join(root, 'sub-*')):                        
         run_dataset(root, out, pattern, scale, loaded)
-    else:                                                             # folder of datasets
+    else:                                                             
         for d in sorted(os.listdir(root)):
             if not glob.glob(os.path.join(root, d, 'sub-*')):
                 continue
-            if d in TRAINED_ON and not is_loso(pattern):              # with PNXX, Siena is run leave-one-subject-out
+            if d in TRAINED_ON and not is_loso(pattern):
                 print(f'skip {d} (training data)', flush=True)
                 continue
             print(f'=== {d} ===', flush=True)
