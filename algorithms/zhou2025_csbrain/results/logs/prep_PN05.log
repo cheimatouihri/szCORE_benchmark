@@ -1,0 +1,134 @@
+Processing PN05-2.edf...
+Extracting EDF parameters from /ro/szcore/raw/physionet.org/files/siena-scalp-eeg/1.0.0/PN05/PN05-2.edf...
+Setting channel info structure...
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Channels contain different highpass filters. Highest filter setting will be stored.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Channels contain different lowpass filters. Lowest filter setting will be stored.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Highpass cutoff frequency 15.91549 is greater than lowpass cutoff frequency 15.0, setting values to 0 and Nyquist.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+Creating raw.info structure...
+Reading 0 ... 4733439  =      0.000 ...  9244.998 secs...
+Filtering raw data in 1 contiguous segment
+Setting up band-pass filter from 0.1 - 75 Hz
+
+FIR filter parameters
+---------------------
+Designing a one-pass, zero-phase, non-causal bandpass filter:
+- Windowed time-domain design (firwin) method
+- Hamming window with 0.0194 passband ripple and 53 dB stopband attenuation
+- Lower passband edge: 0.10
+- Lower transition bandwidth: 0.10 Hz (-6 dB cutoff frequency: 0.05 Hz)
+- Upper passband edge: 75.00 Hz
+- Upper transition bandwidth: 18.75 Hz (-6 dB cutoff frequency: 84.38 Hz)
+- Filter length: 16897 samples (33.002 s)
+
+Filtering raw data in 1 contiguous segment
+Setting up band-stop filter from 49 - 51 Hz
+
+FIR filter parameters
+---------------------
+Designing a one-pass, zero-phase, non-causal bandstop filter:
+- Windowed time-domain design (firwin) method
+- Hamming window with 0.0194 passband ripple and 53 dB stopband attenuation
+- Lower passband edge: 49.38
+- Lower transition bandwidth: 0.50 Hz (-6 dB cutoff frequency: 49.12 Hz)
+- Upper passband edge: 50.62 Hz
+- Upper transition bandwidth: 0.50 Hz (-6 dB cutoff frequency: 50.88 Hz)
+- Filter length: 3381 samples (6.604 s)
+
+['EEG Fp1', 'EEG F3', 'EEG C3', 'EEG P3', 'EEG O1', 'EEG F7', 'EEG T3', 'EEG T5', 'EEG Fc1', 'EEG Fc5', 'EEG Cp1', 'EEG Cp5', 'EEG F9', 'EEG Fz', 'EEG Cz', 'EEG Pz', 'EEG FP2', 'EEG F4', 'EEG C4', 'EEG P4', 'EEG O2', 'EEG F8', 'EEG T4', 'EEG T6', 'EEG Fc2', 'EEG Fc6', 'EEG Cp2', 'EEG Cp6', 'EEG F10']
+['EEG Fp1', 'EEG F3', 'EEG C3', 'EEG P3', 'EEG O1', 'EEG F7', 'EEG T3', 'EEG T5', 'EEG Fc1', 'EEG Fc5', 'EEG Cp1', 'EEG Cp5', 'EEG F9', 'EEG Fz', 'EEG Cz', 'EEG Pz', 'EEG FP2', 'EEG F4', 'EEG C4', 'EEG P4', 'EEG O2', 'EEG F8', 'EEG T4', 'EEG T6', 'EEG Fc2', 'EEG Fc6', 'EEG Cp2', 'EEG Cp6', 'EEG F10']
+NOTE: pick_channels() is a legacy function. New code should use inst.pick(...).
+[(3667456, 3685376)]
+Processed PN05-2.edf, generated 932 segments (with 0.1-75Hz bandpass + 50Hz notch)
+Processing PN05-3.edf...
+Extracting EDF parameters from /ro/szcore/raw/physionet.org/files/siena-scalp-eeg/1.0.0/PN05/PN05-3.edf...
+Setting channel info structure...
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Channels contain different highpass filters. Highest filter setting will be stored.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Channels contain different lowpass filters. Lowest filter setting will be stored.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Highpass cutoff frequency 15.91549 is greater than lowpass cutoff frequency 15.0, setting values to 0 and Nyquist.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+Creating raw.info structure...
+Reading 0 ... 3867647  =      0.000 ...  7553.998 secs...
+Filtering raw data in 1 contiguous segment
+Setting up band-pass filter from 0.1 - 75 Hz
+
+FIR filter parameters
+---------------------
+Designing a one-pass, zero-phase, non-causal bandpass filter:
+- Windowed time-domain design (firwin) method
+- Hamming window with 0.0194 passband ripple and 53 dB stopband attenuation
+- Lower passband edge: 0.10
+- Lower transition bandwidth: 0.10 Hz (-6 dB cutoff frequency: 0.05 Hz)
+- Upper passband edge: 75.00 Hz
+- Upper transition bandwidth: 18.75 Hz (-6 dB cutoff frequency: 84.38 Hz)
+- Filter length: 16897 samples (33.002 s)
+
+Filtering raw data in 1 contiguous segment
+Setting up band-stop filter from 49 - 51 Hz
+
+FIR filter parameters
+---------------------
+Designing a one-pass, zero-phase, non-causal bandstop filter:
+- Windowed time-domain design (firwin) method
+- Hamming window with 0.0194 passband ripple and 53 dB stopband attenuation
+- Lower passband edge: 49.38
+- Lower transition bandwidth: 0.50 Hz (-6 dB cutoff frequency: 49.12 Hz)
+- Upper passband edge: 50.62 Hz
+- Upper transition bandwidth: 0.50 Hz (-6 dB cutoff frequency: 50.88 Hz)
+- Filter length: 3381 samples (6.604 s)
+
+['EEG Fp1', 'EEG F3', 'EEG C3', 'EEG P3', 'EEG O1', 'EEG F7', 'EEG T3', 'EEG T5', 'EEG Fc1', 'EEG Fc5', 'EEG Cp1', 'EEG Cp5', 'EEG F9', 'EEG Fz', 'EEG Cz', 'EEG Pz', 'EEG FP2', 'EEG F4', 'EEG C4', 'EEG P4', 'EEG O2', 'EEG F8', 'EEG T4', 'EEG T6', 'EEG Fc2', 'EEG Fc6', 'EEG Cp2', 'EEG Cp6', 'EEG F10']
+['EEG Fp1', 'EEG F3', 'EEG C3', 'EEG P3', 'EEG O1', 'EEG F7', 'EEG T3', 'EEG T5', 'EEG Fc1', 'EEG Fc5', 'EEG Cp1', 'EEG Cp5', 'EEG F9', 'EEG Fz', 'EEG Cz', 'EEG Pz', 'EEG FP2', 'EEG F4', 'EEG C4', 'EEG P4', 'EEG O2', 'EEG F8', 'EEG T4', 'EEG T6', 'EEG Fc2', 'EEG Fc6', 'EEG Cp2', 'EEG Cp6', 'EEG F10']
+NOTE: pick_channels() is a legacy function. New code should use inst.pick(...).
+[(3500032, 3515392)]
+Processed PN05-3.edf, generated 762 segments (with 0.1-75Hz bandpass + 50Hz notch)
+Processing PN05-4.edf...
+Extracting EDF parameters from /ro/szcore/raw/physionet.org/files/siena-scalp-eeg/1.0.0/PN05/PN05-4.edf...
+Setting channel info structure...
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Channels contain different highpass filters. Highest filter setting will be stored.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Channels contain different lowpass filters. Lowest filter setting will be stored.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+/scratch/szCORE_benchmark/algorithms/zhou2025_csbrain/reproduce/siena_data_process.py:108: RuntimeWarning: Highpass cutoff frequency 15.91549 is greater than lowpass cutoff frequency 15.0, setting values to 0 and Nyquist.
+  raw = mne.io.read_raw_edf(edf_path, preload=True)
+Creating raw.info structure...
+Reading 0 ... 2523135  =      0.000 ...  4927.998 secs...
+Filtering raw data in 1 contiguous segment
+Setting up band-pass filter from 0.1 - 75 Hz
+
+FIR filter parameters
+---------------------
+Designing a one-pass, zero-phase, non-causal bandpass filter:
+- Windowed time-domain design (firwin) method
+- Hamming window with 0.0194 passband ripple and 53 dB stopband attenuation
+- Lower passband edge: 0.10
+- Lower transition bandwidth: 0.10 Hz (-6 dB cutoff frequency: 0.05 Hz)
+- Upper passband edge: 75.00 Hz
+- Upper transition bandwidth: 18.75 Hz (-6 dB cutoff frequency: 84.38 Hz)
+- Filter length: 16897 samples (33.002 s)
+
+Filtering raw data in 1 contiguous segment
+Setting up band-stop filter from 49 - 51 Hz
+
+FIR filter parameters
+---------------------
+Designing a one-pass, zero-phase, non-causal bandstop filter:
+- Windowed time-domain design (firwin) method
+- Hamming window with 0.0194 passband ripple and 53 dB stopband attenuation
+- Lower passband edge: 49.38
+- Lower transition bandwidth: 0.50 Hz (-6 dB cutoff frequency: 49.12 Hz)
+- Upper passband edge: 50.62 Hz
+- Upper transition bandwidth: 0.50 Hz (-6 dB cutoff frequency: 50.88 Hz)
+- Filter length: 3381 samples (6.604 s)
+
+['EEG Fp1', 'EEG F3', 'EEG C3', 'EEG P3', 'EEG O1', 'EEG F7', 'EEG T3', 'EEG T5', 'EEG Fc1', 'EEG Fc5', 'EEG Cp1', 'EEG Cp5', 'EEG F9', 'EEG Fz', 'EEG Cz', 'EEG Pz', 'EEG FP2', 'EEG F4', 'EEG C4', 'EEG P4', 'EEG O2', 'EEG F8', 'EEG T4', 'EEG T6', 'EEG Fc2', 'EEG Fc6', 'EEG Cp2', 'EEG Cp6', 'EEG F10']
+['EEG Fp1', 'EEG F3', 'EEG C3', 'EEG P3', 'EEG O1', 'EEG F7', 'EEG T3', 'EEG T5', 'EEG Fc1', 'EEG Fc5', 'EEG Cp1', 'EEG Cp5', 'EEG F9', 'EEG Fz', 'EEG Cz', 'EEG Pz', 'EEG FP2', 'EEG F4', 'EEG C4', 'EEG P4', 'EEG O2', 'EEG F8', 'EEG T4', 'EEG T6', 'EEG Fc2', 'EEG Fc6', 'EEG Cp2', 'EEG Cp6', 'EEG F10']
+NOTE: pick_channels() is a legacy function. New code should use inst.pick(...).
+[(1847296, 1867264)]
+Processed PN05-4.edf, generated 501 segments (with 0.1-75Hz bandpass + 50Hz notch)
+
+All processing completed. Results saved to /scratch/csbrain_data/siena/processed_segments/PN05
