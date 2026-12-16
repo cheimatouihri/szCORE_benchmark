@@ -11,6 +11,8 @@ models/
 *.npz
 *.npy
 *.tsv
-results/szcore/*_probs/
-results/figures/
 
+# results: keep only the JSON files
+results/**
+!results/**/
+!results/**/*.json

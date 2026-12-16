@@ -10,5 +10,7 @@ __pycache__/
 *.log
 logs/
 
-# SzCORE per-recording outputs (thousands of TSVs + probabilities); the scores <dataset>.json are kept
-results/szcore/*/*/*
+# results: keep only the JSON files
+results/**
+!results/**/
+!results/**/*.json
