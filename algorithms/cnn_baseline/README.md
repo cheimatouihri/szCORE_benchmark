@@ -5,6 +5,8 @@ We chose 1D convolution to capture the time-series data of EEG as simply as poss
 
 The CNN baseline is trained on the BIDS version of the **CHB-MIT** dataset and evaluated on the other SzCORE datasets.
 
+**NOTE:** To train the baseline, the default training data location in the repo is `data/bids/chbmit`. Copy the CHB-MIT BIDS dataset to this location, or run `run.py` with `--chbmit` to pass in a different path to the training data.
+
 ## Pipeline
 
 1. **Preprocess** (`preprocess.py`): the CHB-MIT BIDS recordings are
