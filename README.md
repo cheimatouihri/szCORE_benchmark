@@ -67,6 +67,8 @@ README.md         this page
 run.py            one command running stages on any of the algorithms: python run.py <algorithm> <stage>
 data/             the datasets (not in the repository; see data/README.md)
 shared/           SzCORE's scorer environment
+eda/              dataset exploration (dataset statistics, signal quality)
+analysis/         statistical comparison of the models on Dianalund
 algorithms/
   <paper>/        one folder per paper/algorithms:
     README.md         the paper's method, what we changed and why, what changed for SzCORE, how to run
