@@ -65,7 +65,7 @@ def main(
         '_timeStepSize' +
         str(time_step_size))
     if not os.path.exists(output_dir):
-        os.mkdir(output_dir)
+        os.makedirs(output_dir, exist_ok=True)
 
     n_train = len(train_tuples)
     ch_sum, ch_sqsum, count = 0.0, 0.0, 0
