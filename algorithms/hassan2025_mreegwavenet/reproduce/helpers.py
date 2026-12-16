@@ -1,12 +1,6 @@
 """
 Shared code for reproducing MR-EEGWaveNet (Hassan et al., APSIPA 2025) on Siena.
-
-Everything here follows the paper unless marked "OURS":
-    preprocessing   19 channels (paper order), 512 -> 500 Hz, FIR 1-60 Hz, 50 Hz notch
-    model           MR-EEGWaveNet-2 (MP = [10, 2]), 10 s windows
-    post-processing ECOD, keep a positive window only if its anomaly score >= mean (paper Sec. 4.2,
-                    upstream/ECOD-example)
-    OURS            Siena annotation fixes, window labels, metrics (the authors released no code for these)
+What was modified: Siena annotation fixes, window labels, metrics (the authors released no code for these)
 """
 import re
 import sys
@@ -53,10 +47,10 @@ FS = 500          # paper resamples 512 -> 500 Hz
 MP = [10.0, 2.0]  # MR-EEGWaveNet-2 multiresolution parameters (s)
 WIN = MP[0]       # 10 s windows
 
-
-# ---------------------------------------------------------------- annotations (OURS)
 TIME_RE = re.compile(r"(\d{1,2})[.:](\d{2})[.:](\d{2})")
 
+
+# annotation
 
 def to_sec(line):
     """'19.58.36' or '19:58:36' -> seconds since midnight."""
@@ -135,7 +129,7 @@ def load_annotations(pdir, patient):
     return edfs, match_annotations(ann, edfs)
 
 
-# ---------------------------------------------------------------- preprocessing (paper)
+# preprocessing 
 def load_recording(edf_path, scale):
     """EDF -> 19 channels (paper order) -> 500 Hz -> FIR 1-60 Hz -> 50 Hz notch.
     scale: 1 = volts (MNE's unit), 1e6 = microvolts. Returns (data (19, T) float32, mne Raw)."""
@@ -185,7 +179,7 @@ def segment(data, seizures):
     return np.ascontiguousarray(X), y, sz_id
 
 
-# ---------------------------------------------------------------- model
+# model
 def build_model():
     """MR-EEGWaveNet-2. tot_feat_len = 32 x (1 window of 10 s + 5 of 2 s) = 192
     (required by upstream Model, missing from the authors' README example)."""
@@ -209,7 +203,7 @@ def predict(model, X, bs=64):
     return np.concatenate(probs)
 
 
-# ---------------------------------------------------------------- post-processing (paper)
+# post-processing
 def ecod_mask(X, chunk=4096):
     """ECOD anomaly scores on the flattened windows of one recording; True where score >= mean.
     Same scores as the authors' z-score + pyod ECOD (ECOD only uses ranks, which z-scoring
@@ -226,7 +220,7 @@ def ecod_mask(X, chunk=4096):
     return total >= total.mean()
 
 
-# ---------------------------------------------------------------- metrics (OURS, from the paper's definitions)
+# metrics
 def metrics(y, pred, prob, sz_id, n_seizures):
     """Window-level Pre/Rec/Spe (%), F1, AUC, and Det = fraction of seizures with >= 1 detected window."""
     tp = int(((pred == 1) & (y == 1)).sum()); fp = int(((pred == 1) & (y == 0)).sum())
@@ -246,7 +240,6 @@ def print_row(name, m):
           f"F1 {m['F1']:.3f}  AUC {m['AUC']:.3f}  Det {m['Det']:.3f}")
 
 
-# ---------------------------------------------------------------- one patient
 def run_patient(siena_dir, patient, model, scale):
     """Preprocess every EDF of one patient, predict, apply ECOD, compute metrics.
     Returns (results {'raw': ..., '+ECOD': ...}, per-file outputs)."""

@@ -1,7 +1,16 @@
+# environment
 .venv/
 __pycache__/
 *.pyc
+
+# weights (on Drive, see README) and generated arrays/logs
 *.pt
 *.npz
+*.npy
 *.log
-results/szcore/*_probs/*.npy
+logs/
+
+# results: keep only the JSON files
+results/**
+!results/**/
+!results/**/*.json

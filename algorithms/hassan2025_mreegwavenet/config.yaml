@@ -25,11 +25,11 @@ variants:
   original:              # the authors' code as published
     input_scale: 1.0     # volts
     trainer: upstream    # upstream/trainer.py, unchanged
-  reproduced:            # with our corrections, see README "What we changed"
+  reproduced:            # see README "What we changed"
     input_scale: 1.0e+6  # microvolts: with volt-scale inputs, BatchNorm's eval-mode loss was ~7x the train-mode loss
     trainer: reproduce   # reproduce/trainer_fixed.py: early stopping could return the untrained model
   ablation_volts:
     input_scale: 1.0     # volts
     trainer: reproduce   # reproduce/trainer_fixed.py: early stopping could return the untrained model
-    runs: [0]            # only one run, to save time
+    runs: [0]            # only one run
   

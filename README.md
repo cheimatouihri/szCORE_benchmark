@@ -3,7 +3,7 @@
 We chose seizure-detection algorithms from recently published papers (2025-2026), reproduced them the way their authors ran them, then tested them on the [SzCORE benchmark](https://epilepsybenchmarks.com/benchmark/).
 Each algorithm has its own folder with its own environment and stages, and its own README: what we changed in the authors' code and why, how our results compare with the paper, and the exact commands.
 
-**Requirements.** `run.py` needs Python 3.11 or newer. Each algorithm's environment uses the Python version in its `stages.toml` (`python = ...`); if yours has another name, add `--python <path>` to its `setup`. All commands run from the repository root.
+**Requirements.** Each algorithm's environment uses the Python version in its `stages.toml` (`python = ...`); if yours has another name, add `--python <path>` to its `setup`. All commands run from the repository root.
 
 ## Reproduce Our Results
 See [Quick Start](#quick-start) for more command examples.
@@ -53,7 +53,7 @@ Some algorithms need data other than the SzCORE versions (e.g. `stiehl2026_bte` 
 | Folder | Paper | Code |
 |---|---|---|
 | [`algorithms/cnn_baseline`](algorithms/cnn_baseline) | N/A | Ours, not based on a paper |
-| [`algorithms/zhou2025_csbrain`](algorithms/zhou2025_csbrain) | Zhou Y, et al. CSBrain: A Cross-scale Spatiotemporal Brain Foundation Model for EEG Decoding | TODO |
+| [`algorithms/zhou2025_csbrain`](algorithms/zhou2025_csbrain) | Zhou Y, et al. CSBrain: A Cross-scale Spatiotemporal Brain Foundation Model for EEG Decoding | The authors' code and necessary changes to reproduce it |
 | [`algorithms/wang2025_eegmamba`](algorithms/wang2025_eegmamba) | Wang, J., Zhao, S., Luo, Z., Zhou, Y., Li, S., & Pan, G. (2025). EEGMamba: An EEG foundation model with Mamba. Neural Networks, 192, 107816. https://doi.org/10.1016/j.neunet.2025.107816 | The authors' code and necessary changes to reproduce it |
 | [`algorithms/kotoge2025_evobrain`](algorithms/kotoge2025_evobrain) | Kotoge, R., Chen, Z., Kimura, T., Matsubara, Y., Yanagisawa, T., Kishima, H., & Sakurai, Y. (2025). EvoBrain: Dynamic multi-channel EEG graph modeling for time-evolving brain networks. Advances in Neural Information Processing Systems (NeurIPS 2025). arXiv:2509.15857. | The authors' code and necessary changes to reproduce it |
 | [`algorithms/shou2025_rocket`](algorithms/shou2025_rocket) | Shou, Fransén & Uribarri, *Computationally Efficient and Generalizable Machine Learning Algorithms for Seizure Detection from EEG Signals*, NeurIPS 2025 TS4H workshop | The authors' code and necessary changes to reproduce it |

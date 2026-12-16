@@ -1,11 +1,46 @@
-[defaults]                                   # merge into the existing [defaults]
-dataset = "siena"                            # a folder in data/bids/ (one SzCORE BIDS dataset)
-checkpoint = "results/reproduced/PNXX_run0/model.pt"   # PNXX: each Siena subject uses the fold model that held it out
-tag = "reproduced_run0"                      # name of the results folder for this checkpoint
-reference = "../../data/bids/{dataset}"           # labels to score against
+# What `python run.py hassan2025_mreegwavenet <stage>` runs, from this folder. {name} is filled from --name or [defaults].
+# Reproduction stages take their settings from config.yaml; SzCORE stages from the defaults below.
+
+[defaults]
+dataset = "siena"                                     # a folder in data/bids/ (one SzCORE BIDS dataset)
+checkpoint = "results/reproduced/PNXX_run0/model.pt"  # PNXX: Siena subject sub-XX uses the fold model that held it out
+tag = "reproduced_run0"                               # results folder for these predictions
+reference = "../../data/bids/{dataset}"               # labels to score against
+
+[stages.setup]
+about = "create .venv (inside the PyTorch image: torch comes from the image) with the pinned requirements, epilepsy2bids included"
+run = "python -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt"
+
+[stages.evaluate-released]
+about = "evaluate the authors' 14 released LOSO models with the paper's preprocessing -> results/released/"
+run = "python reproduce/evaluate_released.py"
+
+[stages.build-windows]
+about = "cut the training segments of all patients once -> cache_dir (config.yaml)"
+run = "python reproduce/build_windows.py"
+
+[stages.train-original]
+about = "retrain with the authors' trainer, unchanged, inputs in volts (3 runs) -> results/original/ (needs a CUDA GPU)"
+run = "python reproduce/train_loso.py original"
+
+[stages.train-reproduced]
+about = "retrain with our two corrections: inputs in microvolts, early stopping as in the paper (3 runs) -> results/reproduced/"
+run = "python reproduce/train_loso.py reproduced"
+
+[stages.train-ablation]
+about = "ablation: paper's early stopping but inputs in volts (1 run) -> results/ablation_volts/"
+run = "python reproduce/train_loso.py ablation_volts"
+
+[stages.compare]
+about = "per-patient comparison with the paper's Table B2 -> results/comparison.csv, results/comparison_f1.png"
+run = "python reproduce/compare.py"
+
+[stages.summarize]
+about = "results table of every variant (released, original, ablation_volts, reproduced): mean over the 14 patients, per run and mean ± std over runs, with and without ECOD"
+run = "python reproduce/summarize_variants.py"
 
 [stages.szcore-predict]
-about = "run --checkpoint on every recording of data/bids/{dataset}: one SzCORE TSV each in results/szcore/{tag}/{dataset}/. Siena: leave-one-subject-out (PNXX); other datasets: one checkpoint; chbmit is skipped (bipolar montage)"
+about = "run the models on every recording of data/bids/{dataset}: one SzCORE TSV each in results/szcore/{tag}/{dataset}/. Siena: leave-one-subject-out (PNXX); other datasets: majority vote of the 14 LOSO models, then ECOD; chbmit is skipped (bipolar montage). Optional env SHARD=k/n splits a dataset over n jobs"
 run = "python szcore/szcore_predict.py ../../data/bids/{dataset} results/szcore/{tag}/{dataset} '{checkpoint}'"
 
 [stages.szcore-score]

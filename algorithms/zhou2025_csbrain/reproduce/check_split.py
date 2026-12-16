@@ -1,12 +1,3 @@
-"""Which Siena patients end up in train/val/test with the authors' split?
-
-1. Applies the exact rule from upstream/preprocessing/Siena/json_generate.py (lines 99-108)
-   to the patient folders that preprocessing created.
-2. If the split JSONs already exist, counts windows per patient and label in each,
-   so you see what the code actually produced, not just what the rule predicts.
-
-usage:  python reproduce/check_split.py      (needs SIENA_OUT set, as for run_all.sh)
-"""
 import json
 import os
 import re
@@ -19,8 +10,8 @@ json_dir = os.path.join(out, "cross_subject_json")
 # 1. the authors' rule, copied from json_generate.py
 folders = sorted(f for f in os.listdir(seg_dir)
                  if f.startswith("PN") and os.path.isdir(os.path.join(seg_dir, f)))
-train_val = [f for f in folders if int(f[2:]) <= 12]       # line 107
-test = [f for f in folders if int(f[2:]) > 12]             # line 108
+train_val = [f for f in folders if int(f[2:]) <= 12]       
+test = [f for f in folders if int(f[2:]) > 12]
 print("Patient folders found :", folders)
 print("Rule -> train/val     :", train_val)
 print("Rule -> test          :", test)

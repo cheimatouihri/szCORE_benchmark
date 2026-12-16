@@ -1,17 +1,4 @@
-"""Runs the authors' upstream/finetune_main.py unchanged, with faster data loading.
-
-1. Parallel data loading. The authors' data loaders (upstream/datasets/*_dataset.py) read one window at a time in
-   the main process (DataLoader without num_workers), so the GPU waits. Every DataLoader gets `NUM_WORKERS`
-   background processes.
-2. CHB-MIT cache (optional, env CHB_CACHE = folder written by reproduce/cache_chbmit.py). The authors' CHB-MIT
-   dataset re-reads and re-resamples ~287k pickles every epoch from the shared scratch. With the cache, its
-   __getitem__ returns the stored result of that same computation instead.
-
-Nothing that affects results changes: same windows, same order (the authors' file list; shuffling still happens in
-the main process with the same seed), bit-identical inputs (the cache holds the float32 values the authors'
-collate produces), same model, optimizer and metrics. Every command-line argument is passed through.
-
-usage: python reproduce/finetune.py <finetune_main.py arguments>     env: NUM_WORKERS (default 8), CHB_CACHE
+"""Runs the authors' upstream/finetune_main.py unchanged, with faster parallel data loading.
 """
 import os
 import runpy
@@ -39,7 +26,7 @@ upstream = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "upstr
 sys.path.insert(0, upstream)
 
 if CACHE:
-    from datasets import chb_dataset                       # the module finetune_main.py imports: patched in place
+    from datasets import chb_dataset              
 
     _chb_init = chb_dataset.CustomDataset.__init__
 
