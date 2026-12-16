@@ -49,11 +49,12 @@ From the repository root (`python run.py kotoge2025_evobrain` lists every stage 
 ```bash
 python run.py kotoge2025_evobrain setup       # .venv with EvoBrain's packages
 python run.py kotoge2025_evobrain reproduce   # the paper's experiment (needs the data listed above)
+python run.py kotoge2025_evobrain setup-predict       # .venv with EvoBrain's packages for predicting
 python run.py wang2025_eegmamba szcore-predict --dataset siena --checkpoint result_model/<name>.pth
 python run.py wang2025_eegmamba szcore-score --dataset siena --checkpoint result_model/<name>.pth
 ```
 
-**NOTE**: While Python 3.9 is used for the `reproduce` (training) stage, Python 3.10 must be used for the `szcore-predict` stage (to support dependency on `epilepsy2bids` library).
+**NOTE**: Due to software version compatibility requirements: **Python 3.9** must be used for the `setup` and `reproduce` (training) stages, and you must run the `setup-predict` stage to set up a secondary **Python 3.10** venv for the `szcore-predict` stage (to support dependency on `epilepsy2bids` library, which requires Python >= 3.10).
 
 ## References
 ```bibtex
