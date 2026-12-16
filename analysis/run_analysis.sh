@@ -1,5 +1,5 @@
 #!/bin/bash
-# Dianalund analysis, end to end. Run from the repository root, in a python:3.13 container (the image in which
+# Dianalund analysis, end to end. Run from the repository root, in a python:3.12 container (the image in which
 # shared/.venv-scoring was built):  bash analysis/run_analysis.sh
 #   1. links the predictions used in the report            (collect_predictions.sh)
 #   2. scores each model and run per subject with SzCORE   (analyze_predictions.py -> results/<model>/<run>/)

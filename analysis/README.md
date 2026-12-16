@@ -49,7 +49,7 @@ predictions are exactly the ones scored for the report.
 
 ## How to run
 
-From the repository root, in a `python:3.13` container (the image in which `shared/.venv-scoring` was built):
+From the repository root, in a `python:3.12` container (the image in which `shared/.venv-scoring` was built):
 
 ```bash
 bash analysis/run_analysis.sh

@@ -93,7 +93,7 @@ computation (scikit-learn computes the AUC only).
 
 SzCORE predictions ran on CPU (one TUH shard on GPU, which can only change the last floating-point digits of the
 probabilities). Scoring uses the repository's shared environment `shared/.venv-scoring`, which was built in a
-`python:3.13` container and must be run with that image.
+`python:3.12` container and must be run with that image.
 
 ## How to run
 
