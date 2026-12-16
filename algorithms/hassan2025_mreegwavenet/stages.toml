@@ -2,6 +2,7 @@
 # Reproduction stages take their settings from config.yaml; SzCORE stages from the defaults below.
 
 [defaults]
+python = "python3.11"                       # interpreter for setup
 dataset = "siena"                                     # a folder in data/bids/ (one SzCORE BIDS dataset)
 checkpoint = "results/reproduced/PNXX_run0/model.pt"  # PNXX: Siena subject sub-XX uses the fold model that held it out
 tag = "reproduced_run0"                               # results folder for these predictions
@@ -9,7 +10,7 @@ reference = "../../data/bids/{dataset}"               # labels to score against
 
 [stages.setup]
 about = "create .venv (inside the PyTorch image: torch comes from the image) with the pinned requirements, epilepsy2bids included"
-run = "python -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt"
+run = "{python} -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt"
 
 [stages.evaluate-released]
 about = "evaluate the authors' 14 released LOSO models with the paper's preprocessing -> results/released/"

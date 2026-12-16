@@ -1,6 +1,7 @@
 # What `python run.py zhou2025_csbrain <stage>` runs, from this folder. {name} is filled from --name or [defaults].
 
 [defaults]
+python = "python3.11"                       # interpreter for setup
 dataset = "siena"                                     # in data/bids/ 
 checkpoint = "results/chbmit/seed0/epoch3_acc_0.72890_pr_0.60938_roc_0.92227.pth"   # best validation BAcc of 5 seeds
 tag = "seed0"                                         # results folder for this checkpoint
@@ -14,7 +15,7 @@ siena_ckpt = "models/pth_downtasks/finetune_CSBrain_siena/epoch6_acc_0.81153_pr_
 
 [stages.setup]
 about = "create .venv (inside the pytorch 2.5.1 image: torch from the image) with the authors' requirements + epilepsy2bids"
-run = "python -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt"
+run = "{python} -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt"
 
 [stages.reproduce-chbmit]
 about = "CHB-MIT (paper Table 10): CBraMod preprocessing -> input cache -> fine-tune each seed in --seeds; logs in results/logs/chbmit_seed*.log"
