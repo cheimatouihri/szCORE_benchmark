@@ -191,23 +191,3 @@ SHARD=0/4 python run.py zhou2025_csbrain szcore-predict --dataset tuh      # opt
 python run.py zhou2025_csbrain szcore-score --dataset siena               # in the shared scoring env (shared/.venv-scoring)
 ```
 On RCP the scoring venv was built in a `python:3.13` container, so `szcore-score` must run with that image.
-
-**Results** (event-based, mean ± std over subjects; FP per 24 h):
-
-| dataset | F1 | sensitivity | precision | FP / 24 h |
-|---|---|---|---|---|
-| Siena | 0.119 ± 0.161 | 0.287 ± 0.411 | 0.248 ± 0.311 | 13.9 ± 24.6 |
-| SeizeIT | 0.038 ± 0.107 | 0.058 ± 0.171 | 0.042 ± 0.107 | 1.9 ± 2.6 |
-| Dianalund | 0.079 ± 0.181 | 0.112 ± 0.270 | 0.110 ± 0.229 | 4.9 ± 17.8 |
-| TUH * | 0.050 ± 0.174 | 0.048 ± 0.175 | 0.275 ± 0.412 | 4.2 ± 17.1 |
-| CHB-MIT | training data (not scored) | | | |
-
-\* TUSZ (SzCORE's TUH data) is part of TUEG, CSBrain's pretraining corpus; pretraining is self-supervised (no seizure labels). 
-
-The model is conservative on every dataset: it detects few seizures (5–29%) but raises few false alarms (2–14 per
-day), consistent with a model fine-tuned on CHB-MIT windows, where seizures are rare. Scores are far below the
-window-level reproduction (balanced accuracy ≈0.72), which reflects both the change of dataset and the stricter
-evaluation (whole recordings, events, unseen subjects). The large standard deviations come from large differences
-between subjects: many subjects have no detection at all.
-
-Sample-based scores are in `results/szcore/seed0/<dataset>.json`.
