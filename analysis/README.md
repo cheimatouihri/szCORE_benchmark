@@ -55,17 +55,4 @@ From the repository root, in a `python:3.13` container (the image in which `shar
 bash analysis/run_analysis.sh
 ```
 
-On RCP:
-
-```bash
-runai submit --name dianalund-stats --image python:3.13 --cpu 2 --memory 8G --backoff-limit 0 \
-  --run-as-uid $UID_ --run-as-gid $GID_ \
-  --existing-pvc claimname=course-cs-433-shared-ro,path=/ro --existing-pvc claimname=course-cs-433-scratch-g04,path=/scratch \
-  --working-dir /scratch/szCORE_benchmark --environment HOME=/tmp \
-  --command -- bash analysis/run_analysis.sh
-```
-
-If the per-subject results already exist, only the statistics need to run (seconds, needs `pandas` and `scipy`):
-`python analysis/dianalund_stats.py analysis/results`. 
-
 Full run: about 15–30 min on CPU.
