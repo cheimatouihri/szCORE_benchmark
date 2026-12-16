@@ -194,3 +194,6 @@ python run.py zhou2025_csbrain szcore-score   --dataset siena
 The download provides the fine-tuned checkpoint used for SzCORE, so fine-tuning (`reproduce-chbmit`, about 14 h per
 seed on an A100) can be skipped. Other datasets: `seizeit`, `dianalund`, `tuh`.
 
+`szcore-score` uses the repository's shared scoring environment `shared/.venv-scoring` (Python 3.12); in a container,
+run it with the `python:3.12` image, not the PyTorch one.
+
