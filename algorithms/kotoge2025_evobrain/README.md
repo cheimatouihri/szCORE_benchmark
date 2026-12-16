@@ -53,6 +53,8 @@ python run.py wang2025_eegmamba szcore-predict --dataset siena --checkpoint resu
 python run.py wang2025_eegmamba szcore-score --dataset siena --checkpoint result_model/<name>.pth
 ```
 
+**NOTE**: While Python 3.9 is used for the `reproduce` (training) stage, Python 3.10 must be used for the `szcore-predict` stage (to support dependency on `epilepsy2bids` library).
+
 ## References
 ```bibtex
 @inproceedings{
