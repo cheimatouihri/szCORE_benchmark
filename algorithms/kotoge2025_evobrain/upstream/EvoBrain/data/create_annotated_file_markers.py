@@ -6,7 +6,7 @@
 import os, sys, argparse, h5py, random, collections
 
 sys.path.append(os.getcwd())
-from data.constants_modified import FREQUENCY
+from data.constants import FREQUENCY
 from data.data_utils_modified import getSeizureTimes
 
 
