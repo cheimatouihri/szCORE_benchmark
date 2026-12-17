@@ -84,16 +84,14 @@ the 19 referential electrodes the model needs.
 
 Results are reported in the project report; the scores are in `results/szcore/reproduced_run0/<dataset>.json`.
 
-## Computing environment
+## Setup
 
-All reported results were obtained on a Linux cluster (x86-64; NVIDIA V100 for training) with Python 3.11,
-PyTorch 2.7.1 (CUDA 12.6), MNE 1.8.0, NumPy 1.24.4 and SciPy 1.11.4. PyTorch, MNE and NumPy match the versions
-reported by the authors; Python 3.9 and scikit-learn 1.0.2 could not be used in this image, which does not affect the
-computation (scikit-learn computes the AUC only).
-
-SzCORE predictions ran on CPU (one TUH shard on GPU, which can only change the last floating-point digits of the
-probabilities). Scoring uses the repository's shared environment `shared/.venv-scoring`, which was built in a
-`python:3.12` container and must be run with that image.
+| | |
+|---|---|
+| Environment | Python 3.11, PyTorch 2.7.1 (CUDA 12.6), MNE 1.8.0, NumPy 1.24.4, SciPy 1.11.4 |
+| Hardware | Linux cluster; NVIDIA V100 for training, CPU for SzCORE predictions (one TUH shard on GPU, which can only change the last digits of the probabilities) |
+| Differences from the authors | PyTorch, MNE and NumPy match their versions; their Python 3.9 and scikit-learn 1.0.2 could not be installed, which does not affect the results (scikit-learn only computes the AUC) |
+| Scoring | `szcore-score` uses the repository's shared environment `shared/.venv-scoring` (Python 3.12); in a container, run it with the `python:3.12` image |
 
 ## How to run
 
@@ -102,13 +100,23 @@ From the repository root, with the SzCORE datasets in `data/bids/<dataset>/`:
 ```bash
 python run.py hassan2025_mreegwavenet                    # lists every stage and what it does
 python run.py hassan2025_mreegwavenet setup              # environment, once
-(cd algorithms/hassan2025_mreegwavenet && gdown --folder "https://drive.google.com/drive/folders/1CKZr5x2-ibh3NpPNxRs9DGcYxpGPMS7Y?usp=share_link" -O results)
+(cd algorithms/hassan2025_mreegwavenet && gdown --folder "https://drive.google.com/drive/folders/13sGXz9mq1ssOR7AFgeDqrRmR1_6F54kj?usp=share_link" -O results)
 python run.py hassan2025_mreegwavenet szcore-predict --dataset dianalund
 python run.py hassan2025_mreegwavenet szcore-score   --dataset dianalund
 ```
 
-The download provides the 14 retrained models used for SzCORE, so retraining (`train-reproduced`) can be skipped; to
-reproduce the Siena experiment, set `siena_dir` in `config.yaml`. Other datasets: `seizeit`, `tuh`.
+The download contains the 14 models used for SzCORE, so no retraining is needed. Other datasets: `seizeit`, `tuh`.
+To reproduce the Siena experiment, set `siena_dir` in `config.yaml` and run the stages listed by
+`python run.py hassan2025_mreegwavenet`.
 
-A large dataset can be split over `n` jobs with the environment variable `SHARD=k/n` (`k = 0 … n−1`); the outputs are
-identical. With few CPU cores per job, set `OMP_NUM_THREADS=1`.
+A large dataset can be split over `n` jobs: run each job with `SHARD=k/n` (`k = 0 … n−1`), e.g.
+`SHARD=0/4 python run.py hassan2025_mreegwavenet szcore-predict --dataset tuh`. The predictions are the same as in a
+single run. With few CPU cores per job, also set `OMP_NUM_THREADS=1`.
+
+To retrain instead of downloading our models, set `siena_dir` in `config.yaml` to the raw Siena data and run:
+
+```bash
+python run.py hassan2025_mreegwavenet build-windows
+python run.py hassan2025_mreegwavenet train-reproduced
+python run.py hassan2025_mreegwavenet szcore-predict --dataset dianalund
+```
