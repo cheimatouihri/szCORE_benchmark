@@ -186,7 +186,7 @@ From the repository root, with the SzCORE datasets in `data/bids/<dataset>/`:
 ```bash
 python run.py zhou2025_csbrain                    # lists every stage and what it does
 python run.py zhou2025_csbrain setup              # environment, once
-(cd algorithms/zhou2025_csbrain && gdown --folder "https://drive.google.com/drive/folders/1c2k7gNWYmF7t8hazSPOxh1XqRxup6M4w?usp=share_link" -O results/chbmit)
+(cd algorithms/zhou2025_csbrain && gdown --folder "https://drive.google.com/drive/folders/1VBHd8WZ65JQgS32TXawzPdrO2F6Y_Ohj?usp=share_link" -O results/chbmit)
 python run.py zhou2025_csbrain szcore-predict --dataset siena
 python run.py zhou2025_csbrain szcore-score   --dataset siena
 ```
@@ -195,5 +195,5 @@ The download provides the fine-tuned checkpoint used for SzCORE, so fine-tuning 
 seed on an A100) can be skipped. Other datasets: `seizeit`, `dianalund`, `tuh`.
 
 `szcore-score` uses the repository's shared scoring environment `shared/.venv-scoring` (Python 3.12); in a container,
-run it with the `python:3.12` image, not the PyTorch one.
+run it with the `python:3.12` image.
 

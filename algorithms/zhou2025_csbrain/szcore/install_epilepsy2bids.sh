@@ -1,7 +1,7 @@
-# Adds epilepsy2bids (needed by shared/szcore_utils.py) to this algorithm's .venv without changing numpy/torch/scipy/mne.
+#!/bin/bash
+# Adds epilepsy2bids (used by szcore_predict.py) to .venv without changing numpy, torch, scipy or mne.
+# Run from algorithms/zhou2025_csbrain; the setup stage does this.
 set -e
-P=algorithms/zhou2025_csbrain/.venv/bin/pip
-$P freeze > /tmp/freeze.txt
-grep -iE '^(numpy|torch|scipy|mne)==' /tmp/freeze.txt > /tmp/c.txt
-cat /tmp/c.txt
-$P install -c /tmp/c.txt epilepsy2bids==0.0.7
+P=.venv/bin/pip
+$P freeze | grep -iE '^(numpy|torch|scipy|mne)==' > /tmp/csbrain_constraints.txt
+$P install -c /tmp/csbrain_constraints.txt epilepsy2bids==0.0.7

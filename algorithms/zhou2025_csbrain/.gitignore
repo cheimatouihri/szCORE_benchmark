@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 
 # weights: downloaded from the authors' Drive or produced by fine-tuning (see README)
-models/
+/models/
 *.pth
 *.pt
 
@@ -12,8 +12,8 @@ models/
 *.npy
 *.tsv
 
-# results: keep only the JSON files
-results/**
-!results/**/
-!results/**/*.json
-!results/figures/
+# results: keep only the JSON files and the figures
+/results/**
+!/results/**/
+!/results/**/*.json
+!/results/figures/**
