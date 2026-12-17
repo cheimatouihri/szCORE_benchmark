@@ -1,6 +1,6 @@
 ---
 # Description of a seizure detection algorithm (SzCORE schema: config/schema.json of esl-epfl/szcore)
-title: "Detach-ROCKET Ensemble 5-fold vote, based on Shou et al. (2025)"
+title: "Detach-ROCKET Ensemble, 5-fold vote (Shou et al., 2025)"
 short_title: "D-ROCKET Ens. vote"
 image: "ghcr.io/mostafam99/drocket-ensemble-vote-szcore:1.0"
 authors:  # group 4 team member who implemented the paper. The paper's authors are credited in the title and abstract
