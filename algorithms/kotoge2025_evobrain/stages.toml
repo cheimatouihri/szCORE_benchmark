@@ -34,6 +34,8 @@ run = "bash reproduce/run_all.sh {tuh} {resampled} {preprocessed} {model_dir}"
 about = "create .venv with dependencies to generate predictions with EvoBrain (python 3.10)"
 run = '''
 python3.10 -m venv .venv3-10 &&
+.venv3-10/bin/pip install --no-cache-dir torch==2.5.1 &&
+.venv3-10/bin/pip install --no-cache-dir https://github.com/state-spaces/mamba/releases/download/v2.2.4/mamba_ssm-2.2.4%2Bcu12torch2.5cxx11abiFALSE-cp310-cp310-linux_x86_64.whl &&
 .venv3-10/bin/pip install -r requirements3.10.txt
 '''
 

@@ -56,6 +56,8 @@ python run.py wang2025_eegmamba szcore-score --dataset siena --checkpoint result
 
 **NOTE**: Due to software version compatibility requirements: **Python 3.9** must be used for the `setup` and `reproduce` (training) stages, and you must run the `setup-predict` stage to set up a secondary **Python 3.10** venv for the `szcore-predict` stage (to support dependency on `epilepsy2bids` library, which requires Python >= 3.10).
 
+**NOTE**: To generate predictions from a pre-trained EvoBrain model, it is also necessary to copy the `args.json` into the same directory as the `best.pth.tar`. (Both provided on [Google Drive](https://drive.google.com/drive/u/2/folders/1I2qtMhepjl323tiaSsflJgMT-w-u9hqt).)
+
 ## References
 ```bibtex
 @inproceedings{
