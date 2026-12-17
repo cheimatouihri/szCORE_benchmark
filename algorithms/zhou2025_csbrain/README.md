@@ -61,10 +61,8 @@ fine-tune or to evaluate the released checkpoint: download their folder and move
 
 ## Data
 
-- **SzCORE:** the BIDS datasets in `data/bids/<dataset>` (see the repository README).
-- **Reproduction:** the raw PhysioNet recordings, CHB-MIT 1.0.0 (`chb01/` … `chb24/`) and Siena Scalp EEG 1.0.0
-  (`PN00/` … `PN17/`). Set their paths with `--chb_raw` and `--siena_raw`, and the output folders with `--chb_out` and
-  `--siena_out`; the defaults in `stages.toml` are our cluster paths.
+SzCORE uses the BIDS datasets in `data/bids/<dataset>`. Reproducing the fine-tuning also needs the raw PhysioNet
+recordings (see [section 2](#2-reproduction-on-chb-mit-paper-table-10)).
 
 ## What we changed
 
@@ -88,6 +86,10 @@ python run.py zhou2025_csbrain prepare-siena        # authors' preprocessing + s
 python run.py zhou2025_csbrain evaluate-released    # scores the released checkpoint
 ```
 
+`--siena_raw` is the raw [Siena Scalp EEG 1.0.0](https://physionet.org/content/siena-scalp-eeg/1.0.0/) data;
+`--siena_out` is where the preprocessed windows and split JSONs are written. `prepare-siena` needs the pretrained
+weights and `evaluate-released` the released checkpoint (see [Weights](#weights)).
+
 Authors' preprocessing: 29 channels, 0.1–75 Hz band-pass and 50 Hz notch at 512 Hz, 10 s windows (51,307 windows, as
 in the paper's Table 1), resampled to 200 Hz at load.
 
@@ -104,38 +106,34 @@ checkpoint needs 29 channels, more than the 19 of the SzCORE montage, so it is n
 ## 2. Reproduction on CHB-MIT (paper Table 10)
 
 ```bash
-python run.py zhou2025_csbrain reproduce-chbmit                 # all 5 seeds
-python run.py zhou2025_csbrain reproduce-chbmit --seeds 2       # one seed (e.g. one job per seed)
+python run.py zhou2025_csbrain reproduce-chbmit --chb_raw <CHB-MIT folder> --chb_out <output folder>              # all 5 seeds
+python run.py zhou2025_csbrain reproduce-chbmit --chb_raw <CHB-MIT folder> --chb_out <output folder> --seeds 2    # one seed
 ```
 
-`--chb_out` holds the preprocessed windows and cache (~310 GB). The environment variable `NUM_WORKERS` sets the
-data-loading processes (default 8; we used 14). On one A100 with 16 CPUs and 96 GB RAM, each seed takes about 14 h
-(50 epochs × ~16 min), plus a one-time preprocessing and cache step.
+`--chb_raw` is the raw [CHB-MIT 1.0.0](https://physionet.org/content/chbmit/1.0.0/) data; `--chb_out` is where the
+preprocessed windows and training cache are written (~310 GB). 
 
-**Pipeline (authors', via CBraMod):** 16 bipolar channels at 256 Hz, no filtering, back-to-back 10 s windows. A window
-is labelled seizure if a seizure starts or ends inside it; extra seizure windows (5 s stride, ±1 s around each
-seizure) are added to every split. At load time, each window is FFT-resampled to 2000 samples (200 Hz), reshaped to
-(16, 10, 200) and divided by 100. Windows: train 286,964 / val 23,065 / test 16,964 = 326,993 (the paper's Table 1).
+`NUM_WORKERS` sets the data-loading processes (default
+8; we used 14). On one A100 with 16 CPUs and 96 GB RAM, each seed ~ 14 h.
 
-**Split.** We use the split of the released code (CBraMod's `process2.py`), which differs from the one listed in the
-paper's appendix D.3:
+**Pipeline (authors', via CBraMod):** 16 bipolar channels at 256 Hz, back-to-back 10 s windows, labelled seizure if a
+seizure starts or ends inside; extra seizure windows (5 s stride) are added to every split. Each window is resampled
+to 200 Hz, reshaped to (16, 10, 200) and divided by 100. Windows: 326,993 in total, as in the paper's Table 1.
+
+**Split.** We use the released code's split, which differs from the paper's appendix D.3:
 
 | | Released code (used here) | Paper, App. D.3 |
 |---|---|---|
-| Train | chb01–chb20 (CBraMod's list skips chb12, chb13, chb17) | chb01–chb19 |
+| Train | chb01–chb20 (without chb12, chb13, chb17) | chb01–chb19 |
 | Validation | chb21–chb22 | chb20–chb21 |
 | Test | chb23–chb24 | chb22–chb23 |
 
-We follow the released code because it is the authors' runnable pipeline and its window counts match the paper's
-Table 1. Note that chb21 is the same patient as chb01, recorded 1.5 years later
-([PhysioNet CHB-MIT](https://physionet.org/content/chbmit/1.0.0/)): with this split, the validation set shares a
-patient with the training set, while the test patients (chb23, chb24) appear in neither.
+It is the authors' runnable pipeline, and its window counts match the paper. 
 
-**Fine-tuning (authors' settings, not tuned):** full fine-tuning, MLP head, 50 epochs, batch 64, AdamW lr 1e-4,
-weight decay 0.05, dropout 0.1, cosine schedule to 1e-6, BCE loss. The checkpoint kept is the epoch with the best
-validation balanced accuracy (printed as "kappa increasing"); its test metrics are written into its file name.
+Note that chb21 is the same patient as chb01 ([PhysioNet](https://physionet.org/content/chbmit/1.0.0/)), so validation shares a patient with training; the test patients appear in neither.
 
-**Results** on test chb23–24, mean ± sample std over 5 seeds:
+**Fine-tuning (authors' settings, not tuned):** full fine-tuning, 50 epochs, batch 64, AdamW (lr 1e-4, weight decay
+0.05), dropout 0.1, cosine schedule, BCE loss. The epoch with the best validation balanced accuracy is kept.
 
 | Seed | Best epoch | Val BAcc | Test BAcc | Test AUC-PR | Test AUROC |
 |---|---|---|---|---|---|
@@ -145,15 +143,12 @@ validation balanced accuracy (printed as "kappa increasing"); its test metrics a
 | 3 | 5 | 0.6196 | 0.7249 | 0.4760 | 0.8798 |
 | 4 | 6 | 0.6446 | 0.7138 | 0.4471 | 0.8089 |
 
-Balanced accuracy and AUC-PR match the reported values, while AUROC is 0.06 lower and varies more across seeds, which
-the small test set (two patients, 252 seizure windows) makes likely. The best epoch is always among the first 6 of
-50, with later epochs overfitting:
+Seed 0 (best validation balanced accuracy) is used for SzCORE. The best epoch is always among the first 6 of 50; later epochs overfit:
 
 <img src="results/figures/csbrain_chbmit_overfitting.png" width="700"/>
 
-*Fine-tuning on CHB-MIT (5 seeds in gray, mean in blue). The training loss keeps decreasing while the validation
-balanced accuracy peaks within the first 6 epochs and then falls to ≈0.54; the authors' rule keeps the best
-validation epoch (dots), so all kept checkpoints come from epochs 1–6. Figure: `reproduce/plot_overfitting.py`.*
+*Training loss (left) and validation balanced accuracy (right) for the 5 seeds (gray) and their mean (blue); dots mark
+the kept epochs. Figure: `reproduce/plot_overfitting.py`.*
 
 ## 3. SzCORE benchmark
 
