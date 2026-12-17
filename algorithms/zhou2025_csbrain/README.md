@@ -139,11 +139,6 @@ validation balanced accuracy (printed as "kappa increasing"); its test metrics a
 
 **Results** on test chb23–24, mean ± sample std over 5 seeds:
 
-| | Balanced acc. | AUC-PR | AUROC |
-|---|---|---|---|
-| Paper (Table 10) | 0.726 ± 0.012 | 0.516 ± 0.045 | 0.892 ± 0.032 |
-| Ours | 0.721 ± 0.006 | 0.504 ± 0.062 | 0.834 ± 0.065 |
-
 | Seed | Best epoch | Val BAcc | Test BAcc | Test AUC-PR | Test AUROC |
 |---|---|---|---|---|---|
 | 0 | 3 | **0.6496** | 0.7289 | 0.6094 | 0.9223 |
@@ -195,11 +190,6 @@ python run.py zhou2025_csbrain szcore-score   --dataset siena
 
  The download contains the fine-tuned checkpoint used for SzCORE, so no fine-tuning is needed. Other datasets:
 `seizeit`, `dianalund`, `tuh`.
-
-A large dataset can be split over `n` jobs: run each job with `SHARD=k/n` (`k = 0 … n−1`), e.g.
-`SHARD=0/4 python run.py zhou2025_csbrain szcore-predict --dataset tuh`. The predictions are the same as in a single
-run, and recordings already predicted are skipped, so an interrupted run resumes. A single small shard is also a quick
-check that everything runs: `SHARD=0/20` predicts 3 of Siena's 41 recordings.
 
 To fine-tune yourself instead of downloading our checkpoints, put the authors'
 `CSBrain.pth` in `models/pth/` (see [Weights](#weights)), set `--chb_raw` to the raw CHB-MIT data, and run:
