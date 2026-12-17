@@ -18,7 +18,7 @@ reference = "../../data/{dataset}"  # labels to score against
 thr = "0.881"  # SzCORE prediction threshold. Can be multiple comma-separated.
 
 [stages.setup]
-about = "create .venv with EvoBrain's dependencies"
+about = "create .venv with EvoBrain's dependencies (python 3.9)"
 run = '''
 {python} -m venv .venv &&
 .venv/bin/pip install --no-cache-dir torch==2.5.1 &&
@@ -30,9 +30,18 @@ run = '''
 about = "preprocess, then train"
 run = "bash reproduce/run_all.sh {tuh} {resampled} {preprocessed} {model_dir}"
 
+[stages.setup-predict]
+about = "create .venv with dependencies to generate predictions with EvoBrain (python 3.10)"
+run = '''
+python3.10 -m venv .venv3-10 &&
+.venv3-10/bin/pip install --no-cache-dir torch==2.5.1 &&
+.venv3-10/bin/pip install --no-cache-dir https://github.com/state-spaces/mamba/releases/download/v2.2.4/mamba_ssm-2.2.4%2Bcu12torch2.5cxx11abiFALSE-cp310-cp310-linux_x86_64.whl &&
+.venv3-10/bin/pip install -r requirements3.10.txt
+'''
+
 [stages.szcore-predict]
 about = "generate prediction TSVs for dataset {dataset} using provided model .pth, using different thresholds, to evaluate against SzCORE"
-run = "python szcore/szcore_predict.py {reference} results/szcore/{dataset} {checkpoint} --threshold {thr}"
+run = ".venv3-10/bin/python szcore/szcore_predict.py {reference} results/szcore/{dataset} {checkpoint} --threshold {thr}"
 
 [stages.szcore-score]
 about = "score TSVs for dataset {dataset} with SzCORE's own scorer"
