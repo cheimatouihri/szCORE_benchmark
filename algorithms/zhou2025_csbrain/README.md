@@ -43,12 +43,10 @@ logs, checkpoints and per-recording outputs are not (see `.gitignore`).
 
 ## Setup
 
-| | |
-|---|---|
-| Environment | Python 3.11, PyTorch 2.5.1, CUDA 12.4 (the paper's versions), image `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime` |
-| Hardware | one NVIDIA A100 40 GB for fine-tuning |
-| Packages | the authors' list (CBraMod's) + natsort, gdown; `setup` then adds `epilepsy2bids==0.0.7` without changing the other versions |
-| Scoring | `szcore-score` uses the repository's shared environment `shared/.venv-scoring` (Python 3.12); in a container, run it with the `python:3.12` image |
+Run the stages in the image `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime` (Python 3.11, PyTorch 2.5.1, CUDA 12.4,
+the paper's versions); `python run.py zhou2025_csbrain setup` installs everything else. Run `szcore-score` in the
+`python:3.12` image, since it uses the repository's shared scoring environment. Fine-tuning needs a large GPU (we used
+one A100 40 GB).
 
 ## Weights
 
