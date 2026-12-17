@@ -56,11 +56,11 @@ SzCORE stages run without retraining.
 
 | Change | Location | Justification |
 |---|---|---|
-| Annotation fixes: the seizure end time of PN00-3 (19.29.29) is read as 18.29.29; recording names in the annotation files are matched to the EDF files (e.g. `PN01.edf` vs `PN01-1.edf`); recordings spanning midnight are handled | `reproduce/helpers.py: parse_seizure_list, match_annotations` | The annotated end of the PN00-3 seizure is later than the end of the recording (18.57.13), implying a 61-minute seizure; we read it as an hour typo (60 s seizure). Unmatched names would leave seizures unlabelled |
-| ECOD scores computed in chunks, without z-scoring | `reproduce/helpers.py: ecod_mask` | Memory use. ECOD depends only on the ranks of the features, which z-scoring does not alter; both implementations were verified to produce identical outputs |
-| `tot_feat_len = 192` passed to `Model` | `reproduce/helpers.py: build_model` | Required by the model class but not given in the documentation |
-| **`reproduced` only:** input expressed in microvolts rather than volts | `config.yaml: variants` | The paper does not state the input units. The released models expect volts (on PN00-1, an F1 of 0.40 in volts; no positive prediction in microvolts). When retraining with inputs in volts (amplitudes of order 10⁻⁵), the running statistics of the batch normalisation layers did not match the training batches: for the same training batch, the loss in evaluation mode was many times the loss in training mode (PN17 in the ablation: ≈30,000 vs ≈700). Expressing the input in microvolts removed this discrepancy. The ablation `ablation_volts` quantifies the effect |
-| **`reproduced` only:** early stopping retains the epoch with the lowest validation loss from the first epoch onwards | `reproduce/trainer_reproduce.py` | The paper (Section 5) describes keeping the best epoch. In the released trainer, the reference to the best model is updated only after the first `patience` epochs (30), whereas the comparison is made against the lowest validation loss over all epochs. If this minimum occurs within the first 30 epochs, the initial model is returned |
+| Annotation fixes: PN00-3's seizure end (19.29.29) read as 18.29.29; annotation file names matched to the EDFs (e.g. `PN01.edf` vs `PN01-1.edf`); recordings spanning midnight handled | `reproduce/helpers.py` | The annotated end falls after the recording ends (18.57.13), implying a 61-min seizure, so we read it as an hour typo. Unmatched names would leave seizures unlabelled |
+| ECOD computed in chunks, without z-scoring | `reproduce/helpers.py: ecod_mask` | Memory. ECOD depends only on feature ranks, which z-scoring does not change; outputs verified identical |
+| `tot_feat_len = 192` passed to `Model` | `reproduce/helpers.py: build_model` | Required by the model class, but not documented |
+| **`reproduced` only:** inputs in µV instead of V | `config.yaml: variants` | Units are not stated in the paper. With inputs in volts (~10⁻⁵), batch-normalisation statistics did not match the training batches (evaluation loss ≈40× the training loss on the same batch); µV removes this. `ablation_volts` measures the effect |
+| **`reproduced` only:** early stopping keeps the best epoch from epoch 1 | `reproduce/trainer_reproduce.py` | As described in the paper (Section 5). The released trainer only tracks the best model after the first 30 epochs, so it can return the initial model |
 
 The `original` variant uses `upstream/trainer.py` and inputs in volts, without modification. The `ablation_volts`
 variant uses `trainer_reproduce.py` (the paper's early stopping) with inputs in volts, for one run.
@@ -86,12 +86,12 @@ Results are reported in the project report; the scores are in `results/szcore/re
 
 ## Setup
 
-| | |
-|---|---|
-| Environment | Python 3.11, PyTorch 2.7.1 (CUDA 12.6), MNE 1.8.0, NumPy 1.24.4, SciPy 1.11.4 |
-| Hardware | Linux cluster; NVIDIA V100 for training, CPU for SzCORE predictions (one TUH shard on GPU, which can only change the last digits of the probabilities) |
-| Differences from the authors | PyTorch, MNE and NumPy match their versions; their Python 3.9 and scikit-learn 1.0.2 could not be installed, which does not affect the results (scikit-learn only computes the AUC) |
-| Scoring | `szcore-score` uses the repository's shared environment `shared/.venv-scoring` (Python 3.12); in a container, run it with the `python:3.12` image |
+Run the stages in the image `pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime` (Python 3.11, PyTorch 2.7.1);
+`python run.py hassan2025_mreegwavenet setup` installs the pinned packages (MNE 1.8.0, NumPy 1.24.4, SciPy 1.11.4).
+PyTorch, MNE and NumPy match the authors' versions; their Python 3.9 and scikit-learn 1.0.2 could not be installed,
+which does not affect the results (scikit-learn only computes the AUC). Run `szcore-score` in the `python:3.12` image,
+since it uses the repository's shared scoring environment. Training needs a GPU (we used an NVIDIA V100); SzCORE
+predictions run on CPU.
 
 ## How to run
 
@@ -106,17 +106,12 @@ python run.py hassan2025_mreegwavenet szcore-score   --dataset dianalund
 ```
 
 The download contains the 14 models used for SzCORE, so no retraining is needed. Other datasets: `seizeit`, `tuh`.
-To reproduce the Siena experiment, set `siena_dir` in `config.yaml` and run the stages listed by
-`python run.py hassan2025_mreegwavenet`.
 
-A large dataset can be split over `n` jobs: run each job with `SHARD=k/n` (`k = 0 … n−1`), e.g.
-`SHARD=0/4 python run.py hassan2025_mreegwavenet szcore-predict --dataset tuh`. The predictions are the same as in a
-single run. With few CPU cores per job, also set `OMP_NUM_THREADS=1`.
-
-To retrain instead of downloading our models, set `siena_dir` in `config.yaml` to the raw Siena data and run:
+To retrain instead, set `siena_dir` in `config.yaml` to the raw
+[Siena data](https://physionet.org/content/siena-scalp-eeg/1.0.0/) and run:
 
 ```bash
 python run.py hassan2025_mreegwavenet build-windows
-python run.py hassan2025_mreegwavenet train-reproduced
+python run.py hassan2025_mreegwavenet train-reproduced    # GPU
 python run.py hassan2025_mreegwavenet szcore-predict --dataset dianalund
 ```
